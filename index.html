@@ -17,7 +17,1889 @@
   <meta property="og:url" content="https://22225555wwwww.github.io/solstice-gallery/" />
   <meta property="og:image" content="https://22225555wwwww.github.io/solstice-gallery/assets/entry_atrium.jpg" />
   <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3efe6'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c24a2a'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+/* ==========================================================================
+   THE BACKROOMS // OPTICAL CINEMA EXPLORATION HORROR ENGINE
+   Apple Art Keynote Minimalism × A24 Liminal Horror × Dual-Plate Cursor Optics
+   ========================================================================== */
+
+:root {
+  --font-serif: "Cormorant Garamond", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Live Optical Cursor Variables (driven at 60fps by game.js spring physics) */
+  --bx: 50vw;
+  --by: 50vh;
+  --beam-r: 230px;
+  --beam-inner: 54%;
+  --px: 0px;
+  --py: 0px;
+
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --accent: #d9b656;
+  --danger: #d94c3d;
+  --good: #52c4b4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+  background: #060708;
+  color: #efeae0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Global App Shell: Normal Full-Bleed OR True CSS 90deg Software Landscape inside Portrait-Locked QQ */
+.app-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--stage-w, 100vw);
+  height: var(--stage-h, 100vh);
+  overflow: hidden;
+  overflow: clip;
+  background: #050607;
+}
+
+body.is-soft-landscape .app-shell {
+  transform-origin: 0 0;
+  transform: translate3d(var(--stage-h), 0, 0) rotate(90deg);
+}
+
+::selection {
+  background: #c24a2a;
+  color: #fff;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. Opening Apple-Keynote Ritual Curtain (Unlocks Spatial Audio)
+   ========================================================================== */
+.intro-curtain {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 900;
+  background: #f3efe6;
+  color: #171512;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  transition: opacity 0.9s var(--ease-apple), visibility 0.9s;
+}
+
+.intro-curtain.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-curtain__inner {
+  max-width: 560px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.intro-curtain__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.28em;
+  color: #4c463d;
+}
+
+.intro-curtain__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c24a2a;
+}
+
+.intro-curtain__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 6vw, 62px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #161411;
+}
+
+.intro-curtain__title em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.intro-curtain__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #5c564c;
+  max-width: 44ch;
+}
+
+.intro-curtain__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.intro-btn--mobile-only {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .intro-btn--mobile-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.intro-btn {
+  padding: 11px 28px;
+  background: #171512;
+  color: #f3efe6;
+  border: 1px solid #171512;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  transition: transform 0.25s var(--ease-apple), background-color 0.25s, color 0.25s;
+}
+
+.intro-btn:hover {
+  transform: translateY(-1px);
+  background: #2b2722;
+}
+
+.intro-btn--ghost {
+  background: transparent;
+  color: #171512;
+  border-color: #b7ae9e;
+}
+
+.intro-btn--ghost:hover {
+  background: rgba(23, 21, 18, 0.06);
+}
+
+.intro-curtain__foot {
+  margin-top: 22px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #8f8779;
+}
+
+/* ==========================================================================
+   2. 100vw x 100vh Edge-to-Edge Cinema Stage & Dual-Reality Mask
+   ========================================================================== */
+.cinema-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  background: #050607;
+  cursor: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+/* Portrait Full-Frame Mode: Complete 16:9 Contain Without Cropping Edge Hotspots */
+body.is-fit-contain .scene-parallax {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: none !important;
+}
+
+body.is-fit-contain .scene-plate {
+  object-fit: contain;
+}
+
+/* Show regular cursor inside modals or intro */
+body.has-modal .cinema-stage {
+  cursor: default;
+}
+
+body.has-modal .optical-cursor {
+  opacity: 0 !important;
+}
+
+.scene-parallax {
+  position: absolute;
+  top: -2.2%;
+  right: -2.2%;
+  bottom: -2.2%;
+  left: -2.2%;
+  width: 104.4%;
+  height: 104.4%;
+  transform: translate3d(var(--px), var(--py), 0) scale(1);
+  transition: filter 0.65s var(--ease-apple);
+  will-change: transform;
+}
+
+.scene-parallax.is-noclip-squeeze {
+  animation: noclipPinch 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes noclipPinch {
+  0% { transform: translate3d(var(--px), var(--py), 0) scale(1); filter: none; }
+  60% { transform: translate3d(var(--px), var(--py), 0) scale(1.06); filter: contrast(1.22) saturate(1.25); }
+  100% { transform: translate3d(var(--px), var(--py), 0) scale(1.13); filter: contrast(1.45) blur(2.5px) hue-rotate(-14deg); }
+}
+
+.scene-plate {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Graded Base Exposure Modes — Never Ugly Flat Black, Always Cinematic! */
+body[data-mode="sanctuary"] .scene-plate--base {
+  filter: brightness(0.92) contrast(1.02) saturate(0.96);
+  transition: filter 0.8s var(--ease-apple);
+}
+
+body[data-mode="horror"] .scene-plate--base {
+  filter: brightness(0.22) contrast(1.14) saturate(0.62) blur(0.6px);
+  transition: filter 0.7s var(--ease-apple);
+}
+
+body[data-mode="dim"] .scene-plate--base {
+  filter: brightness(0.36) contrast(1.08) saturate(0.76);
+  transition: filter 0.7s var(--ease-apple);
+}
+
+body[data-mode="vacuum"] .scene-plate--base {
+  filter: brightness(0.84) contrast(1.04) saturate(0.84);
+  transition: filter 0.7s var(--ease-apple);
+}
+
+body[data-mode="blackout"] .scene-plate--base {
+  filter: brightness(0.035) contrast(1.25) saturate(0.35);
+  transition: filter 0.22s ease;
+}
+
+/* Cursor-Illuminated Sharp Layer + 1:1 Pixel-Locked Reveal Plate */
+.lit-mask-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle var(--beam-r) at var(--bx) var(--by),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) var(--beam-inner),
+    rgba(0, 0, 0, 0.42) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--beam-r) at var(--bx) var(--by),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) var(--beam-inner),
+    rgba(0, 0, 0, 0.42) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  transition: opacity 0.16s ease;
+}
+
+.lit-mask-wrap.is-flicker-out {
+  opacity: 0.08;
+}
+
+.scene-plate--lit {
+  filter: brightness(1.06) contrast(1.07) saturate(1.06);
+}
+
+body[data-mode="sanctuary"] .scene-plate--lit {
+  filter: brightness(1.03) contrast(1.04);
+}
+
+/* Precision SVG Architectural Overlays */
+.uv-wash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle var(--beam-r) at var(--bx) var(--by),
+    rgba(116, 70, 255, 0.34) 0%,
+    rgba(66, 36, 178, 0.42) 56%,
+    rgba(20, 10, 56, 0.56) 100%
+  );
+  mix-blend-mode: color;
+  transition: opacity 0.24s var(--ease-apple);
+}
+
+body.is-uv-mode .uv-wash {
+  opacity: 1;
+}
+
+body.is-uv-mode .scene-plate--lit {
+  filter: brightness(0.92) contrast(1.2) saturate(0.72);
+}
+
+.svg-reveal-layer,
+.svg-uv-layer,
+.svg-ambient-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.svg-uv-layer {
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(154, 114, 255, 0.85));
+  transition: opacity 0.25s var(--ease-apple);
+}
+
+body.is-uv-mode .svg-uv-layer {
+  opacity: 1;
+}
+
+/* Level 0 Fluorescent Voltage Dip Window */
+body.is-l0-dip .scene-plate--base {
+  filter: brightness(0.11) contrast(1.24) saturate(0.54) blur(0.8px) !important;
+  transition: filter 0.32s ease;
+}
+
+body.is-l0-dip .atmo-flicker {
+  background: rgba(178, 198, 224, 0.08);
+  opacity: 0.42 !important;
+}
+
+/* Non-Lethal Psychological Soft-Scare Micro Jolt */
+.cinema-stage.is-soft-scare .scene-parallax {
+  animation: softScareJolt 0.17s steps(2) 1;
+}
+
+@keyframes softScareJolt {
+  0% { filter: contrast(1.38) brightness(0.72) hue-rotate(-12deg); transform: translate3d(calc(var(--px) - 5px), calc(var(--py) + 2px), 0) scale(1.015); }
+  50% { filter: contrast(1.5) brightness(0.55) saturate(0.4); transform: translate3d(calc(var(--px) + 5px), calc(var(--py) - 2px), 0) scale(1.022); }
+  100% { filter: none; transform: translate3d(var(--px), var(--py), 0) scale(1); }
+}
+
+/* Level 1 Blackout Directional Smiler Edge Shimmer (Subtle Visual + HRTF Accessibility) */
+.atmo-patrol-edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.atmo-patrol-edge.is-left {
+  opacity: 1;
+  background: linear-gradient(90deg, rgba(168, 42, 34, 0.26) 0%, rgba(12, 6, 8, 0.06) 24%, transparent 45%);
+}
+
+.atmo-patrol-edge.is-right {
+  opacity: 1;
+  background: linear-gradient(270deg, rgba(168, 42, 34, 0.26) 0%, rgba(12, 6, 8, 0.06) 24%, transparent 45%);
+}
+
+.svg-ambient-layer {
+  z-index: 6;
+}
+
+/* Volumetric Dust Canvas */
+.fx-dust-canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* ==========================================================================
+   3. Atmospheric Layers (Flicker, Heat, Rain, Blackout, Vignette)
+   ========================================================================== */
+.fx-atmosphere {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.atmo-vignette {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.56) 100%);
+  transition: opacity 0.8s;
+}
+
+body[data-mode="sanctuary"] .atmo-vignette {
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(20, 18, 14, 0.18) 100%);
+}
+
+body[data-mode="vacuum"] .atmo-vignette {
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(12, 16, 18, 0.24) 100%);
+}
+
+.atmo-flicker {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  background: rgba(255, 238, 175, 0.06);
+}
+
+.atmo-flicker.is-on {
+  opacity: 1;
+  animation: flFlicker 6.8s infinite;
+}
+
+@keyframes flFlicker {
+  0%, 88%, 93%, 100% { opacity: 0.14; }
+  89% { opacity: 0.0; }
+  90.5% { opacity: 0.44; }
+  91.5% { opacity: 0.03; }
+}
+
+.atmo-heat {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(220, 88, 36, 0.05) 0%, rgba(215, 72, 28, 0.28) 100%);
+  mix-blend-mode: screen;
+  transition: opacity 0.6s;
+}
+
+.atmo-rain {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  background-image: linear-gradient(102deg, transparent 48%, rgba(196, 224, 245, 0.28) 50%, transparent 52%);
+  background-size: 38px 92px;
+  animation: rainDrop 0.85s linear infinite;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.18) 62%, transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.18) 62%, transparent 78%);
+  transition: opacity 0.6s;
+}
+
+.atmo-rain.is-on {
+  opacity: 0.34;
+}
+
+@keyframes rainDrop {
+  from { background-position: 0 0; }
+  to { background-position: -18px 92px; }
+}
+
+.atmo-blackout {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(2, 4, 6, 0.48);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+body[data-mode="blackout"] .atmo-blackout {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   4. Invisible-Until-Close Diegetic Hotspot Regions
+   ========================================================================== */
+.hotspot-field {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 14;
+}
+
+.hs-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: none;
+  outline: none;
+}
+
+/* Ultra-subtle optical glint ONLY when cursor gets very close (no spoilers!) */
+.hs-zone__glint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  border: 1px solid rgba(255, 250, 236, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-apple), transform 0.35s var(--ease-apple);
+}
+
+.hs-zone.is-near .hs-zone__glint {
+  opacity: 0.52;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.hs-zone.is-locked .hs-zone__glint {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scale(1.45);
+  border-color: #f4d378;
+}
+
+.hs-zone.is-danger.is-locked .hs-zone__glint {
+  border-color: #f07b65;
+}
+
+/* ==========================================================================
+   5. Apple / Leica ProRAW Custom SVG Optical Cursor Reticle
+   ========================================================================== */
+.optical-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  pointer-events: none;
+  transform: translate3d(-200px, -200px, 0);
+  will-change: transform;
+  transition: opacity 0.25s ease;
+}
+
+.optical-cursor__svg {
+  display: block;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.oc-outer {
+  fill: none;
+  stroke: rgba(248, 244, 234, 0.36);
+  stroke-width: 1;
+  transition: r 0.35s var(--ease-apple), stroke 0.28s, stroke-width 0.28s;
+}
+
+body[data-mode="sanctuary"] .oc-outer,
+body[data-mode="vacuum"] .oc-outer {
+  stroke: rgba(24, 22, 18, 0.34);
+}
+
+.oc-ticks {
+  stroke: rgba(248, 244, 234, 0.45);
+  stroke-width: 1;
+  transform-origin: 60px 60px;
+  transition: transform 0.55s var(--ease-apple), stroke 0.28s;
+}
+
+body[data-mode="sanctuary"] .oc-ticks,
+body[data-mode="vacuum"] .oc-ticks {
+  stroke: rgba(24, 22, 18, 0.42);
+}
+
+.oc-center {
+  fill: rgba(255, 252, 244, 0.85);
+  transition: fill 0.25s;
+}
+
+body[data-mode="sanctuary"] .oc-center,
+body[data-mode="vacuum"] .oc-center {
+  fill: rgba(24, 22, 18, 0.85);
+}
+
+.oc-progress {
+  fill: none;
+  stroke: #f3d177;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 226.19;
+  stroke-dashoffset: 226.19;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+
+/* Cursor Focus Lock States */
+.optical-cursor.is-focused .oc-outer {
+  r: 30;
+  stroke: rgba(248, 226, 152, 0.92);
+  stroke-width: 1.3;
+}
+
+.optical-cursor.is-focused .oc-ticks {
+  transform: rotate(45deg) scale(0.72);
+  stroke: rgba(248, 226, 152, 0.9);
+}
+
+.optical-cursor.is-danger-focus .oc-outer,
+.optical-cursor.is-danger-focus .oc-ticks {
+  stroke: #ef7c67;
+}
+
+.optical-cursor.is-stillness .oc-outer {
+  r: 40;
+  stroke: rgba(118, 238, 214, 0.78);
+  stroke-dasharray: 4 6;
+}
+
+body.is-uv-mode .oc-outer,
+body.is-uv-mode .oc-ticks {
+  stroke: rgba(166, 134, 255, 0.85);
+}
+
+body.is-uv-mode .oc-center {
+  fill: #b89cff;
+}
+
+.optical-cursor.is-shaking .optical-cursor__svg {
+  animation: cursorTremble 0.14s infinite;
+}
+
+@keyframes cursorTremble {
+  0% { transform: translate(-50%, -50%) translate(0, 0); }
+  25% { transform: translate(-50%, -50%) translate(2px, -1.5px); }
+  50% { transform: translate(-50%, -50%) translate(-2px, 1.5px); }
+  75% { transform: translate(-50%, -50%) translate(1.5px, 1.5px); }
+  100% { transform: translate(-50%, -50%) translate(0, 0); }
+}
+
+.optical-cursor__label {
+  position: absolute;
+  left: 34px;
+  top: 0;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.76);
+  border: 1px solid rgba(255, 250, 236, 0.22);
+  backdrop-filter: blur(10px);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: #f6f2e8;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.24s var(--ease-apple), transform 0.24s var(--ease-apple);
+}
+
+.optical-cursor.is-focused .optical-cursor__label:not(:empty) {
+  opacity: 1;
+}
+
+.optical-cursor.is-flip-left .optical-cursor__label {
+  left: auto;
+  right: 34px;
+}
+
+/* ==========================================================================
+   6. Whisper-Quiet Edge Chrome (<3% Screen Footprint)
+   ========================================================================== */
+.edge-top-left {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 35;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.78;
+  transition: opacity 0.4s;
+}
+
+.edge-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.edge-brand__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c24a2a;
+}
+
+.edge-brand__title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  color: #f5f1e8;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+body[data-mode="sanctuary"] .edge-brand__title,
+body[data-mode="vacuum"] .edge-brand__title {
+  color: #171512;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+}
+
+.edge-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: rgba(242, 238, 228, 0.7);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+}
+
+body[data-mode="sanctuary"] .edge-meta,
+body[data-mode="vacuum"] .edge-meta {
+  color: rgba(23, 21, 18, 0.62);
+  text-shadow: none;
+}
+
+.edge-top-right {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.micro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.56);
+  border: 1px solid rgba(255, 250, 240, 0.18);
+  backdrop-filter: blur(10px);
+  color: rgba(245, 241, 232, 0.88);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  transition: background-color 0.22s, border-color 0.22s, color 0.22s;
+}
+
+body[data-mode="sanctuary"] .micro-btn,
+body[data-mode="vacuum"] .micro-btn {
+  background: rgba(245, 242, 236, 0.72);
+  border-color: rgba(23, 21, 18, 0.16);
+  color: #1c1a16;
+}
+
+.micro-btn:hover {
+  border-color: rgba(245, 215, 130, 0.65);
+  background: rgba(18, 20, 24, 0.82);
+  color: #fff;
+}
+
+body[data-mode="sanctuary"] .micro-btn:hover,
+body[data-mode="vacuum"] .micro-btn:hover {
+  background: rgba(23, 21, 18, 0.9);
+  color: #f6f3ec;
+}
+
+.micro-btn__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.micro-btn__dot--good {
+  background: #5bd4bf;
+}
+
+.micro-btn__dot--uv {
+  background: #d8c89c;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+body.is-uv-mode #btn-uv-toggle {
+  border-color: rgba(162, 126, 255, 0.75);
+  background: rgba(34, 20, 68, 0.82);
+  color: #e4d8ff;
+}
+
+body.is-uv-mode .micro-btn__dot--uv {
+  background: #a982ff;
+  box-shadow: 0 0 8px #a982ff;
+}
+
+.edge-back-btn {
+  position: fixed;
+  bottom: 24px;
+  left: 26px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.65);
+  border: 1px solid rgba(255, 250, 240, 0.22);
+  backdrop-filter: blur(10px);
+  color: #f4efe4;
+  font-size: 12px;
+  transition: border-color 0.2s, transform 0.2s var(--ease-apple);
+}
+
+.edge-back-btn:hover {
+  border-color: rgba(245, 215, 130, 0.75);
+  transform: translateX(-2px);
+}
+
+.edge-status-pill {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.72);
+  border: 1px solid rgba(255, 248, 232, 0.2);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #efeae0;
+  font-variant-numeric: tabular-nums;
+}
+
+.edge-status-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e5b855;
+}
+
+.edge-status-pill.is-danger {
+  border-color: rgba(235, 92, 74, 0.75);
+  color: #ffc5bc;
+}
+
+.edge-status-pill.is-danger .edge-status-pill__dot {
+  background: #ef5844;
+  animation: pulseDot 0.7s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+/* Bottom-Center A24 Cinema Subtitle Whisper */
+.subtitle-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 36;
+  max-width: min(680px, 84vw);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-apple), transform 0.45s var(--ease-apple);
+}
+
+.subtitle-bar.is-visible {
+  opacity: 1;
+}
+
+.subtitle-bar__text {
+  margin: 0;
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 4px;
+  background: rgba(8, 9, 11, 0.72);
+  backdrop-filter: blur(10px);
+  font-size: 13.5px;
+  line-height: 1.65;
+  letter-spacing: 0.03em;
+  color: #f4f0e6;
+}
+
+.subtitle-bar.is-warn .subtitle-bar__text {
+  background: rgba(46, 12, 10, 0.82);
+  color: #ffd8d1;
+}
+
+.subtitle-bar.is-whisper .subtitle-bar__text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: rgba(238, 224, 184, 0.92);
+}
+
+/* ==========================================================================
+   7. Zero-Latency Multi-Frame Jumpscare & Death Screen
+   ========================================================================== */
+.scare-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 950;
+  background: #000;
+  overflow: hidden;
+  pointer-events: all;
+}
+
+.scare-overlay__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: scareViolentShake 0.09s infinite;
+}
+
+.scare-overlay__flash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scare-overlay__flash.is-strobe {
+  animation: strobeFlash 0.14s steps(2) 4;
+}
+
+@keyframes scareViolentShake {
+  0% { transform: scale(1.09) translate(-10px, 6px) rotate(-0.8deg); }
+  25% { transform: scale(1.13) translate(12px, -8px) rotate(1.1deg); }
+  50% { transform: scale(1.08) translate(-14px, -6px) rotate(-1.2deg); }
+  75% { transform: scale(1.15) translate(10px, 10px) rotate(0.7deg); }
+  100% { transform: scale(1.1) translate(0, 0) rotate(0); }
+}
+
+@keyframes strobeFlash {
+  0% { opacity: 0.85; }
+  50% { opacity: 0; }
+  100% { opacity: 0.45; }
+}
+
+.death-screen {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 920;
+  background: rgba(6, 5, 5, 0.96);
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  cursor: default;
+}
+
+.death-screen__inner {
+  max-width: 520px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.death-screen__tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #de5444;
+}
+
+.death-screen__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 400;
+  color: #f4eee4;
+  letter-spacing: 0.08em;
+}
+
+.death-screen__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(235, 226, 214, 0.78);
+}
+
+.death-screen__stats {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(235, 180, 168, 0.86);
+  padding: 8px 16px;
+  border: 1px solid rgba(222, 84, 68, 0.35);
+  border-radius: 4px;
+}
+
+.death-btn {
+  margin-top: 8px;
+  padding: 10px 28px;
+  background: transparent;
+  color: #f4eee4;
+  border: 1px solid rgba(244, 238, 228, 0.45);
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.death-btn:hover {
+  background: #f4eee4;
+  color: #0b0a09;
+  border-color: #f4eee4;
+}
+
+/* Reality-Tear Transition Veil */
+.transition-veil {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 880;
+  background: #040404;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s ease;
+}
+
+.transition-veil.is-active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.transition-veil.is-shear {
+  animation: shearTear 0.55s steps(4);
+}
+
+@keyframes shearTear {
+  0% { clip-path: inset(0 0 0 0); }
+  35% { clip-path: inset(14% 0 10% 0); }
+  70% { clip-path: inset(4% 0 18% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+.transition-veil__code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  color: rgba(235, 225, 195, 0.78);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   8. Diegetic Modals (Omega Terminal, Fake-End Apple Sheet, SVG Map, Finale)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 500;
+  background: rgba(6, 8, 10, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  cursor: default;
+}
+
+.modal-backdrop--light {
+  background: rgba(235, 243, 241, 0.88);
+}
+
+/* Level 4 M.E.G. Omega Phosphor Terminal */
+.omega-term {
+  width: min(820px, 100%);
+  max-height: 82vh;
+  background: #09110f;
+  color: #bcebd6;
+  border: 1px solid #2b5043;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.8);
+  font-family: var(--font-mono);
+}
+
+.omega-term__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  background: #0e1a17;
+  border-bottom: 1px solid #234137;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+}
+
+.omega-term__close {
+  background: transparent;
+  border: 1px solid #305a4c;
+  color: #9dd4be;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.omega-term__body {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  min-height: 330px;
+  max-height: 55vh;
+}
+
+.omega-term__files {
+  border-right: 1px solid #1f3b31;
+  padding: 12px;
+  background: #0b1411;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term-tab {
+  text-align: left;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #84b9a4;
+  font-size: 11.5px;
+}
+
+.term-tab.is-active,
+.term-tab:hover {
+  background: rgba(94, 200, 168, 0.14);
+  border-color: #3f846d;
+  color: #e6fff5;
+}
+
+.omega-term__view {
+  padding: 18px 20px;
+  overflow-y: auto;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.78;
+  white-space: pre-wrap;
+  color: #d2f0e4;
+}
+
+.omega-term__cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0d1714;
+  border-top: 1px solid #234137;
+}
+
+.omega-term__prompt {
+  font-size: 12px;
+  color: #66c9b2;
+}
+
+.omega-term__cmd input {
+  flex: 1;
+  background: #060c0a;
+  border: 1px solid #28493e;
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #e6fff5;
+}
+
+.omega-term__cmd button,
+.term-quick-btn {
+  padding: 7px 14px;
+  background: #276855;
+  border: 1px solid #489d84;
+  border-radius: 4px;
+  color: #edfff8;
+  font-size: 12px;
+}
+
+/* The End Deceptive Apple-Style White Settlement Sheet */
+.fake-end-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 600;
+  background: rgba(244, 245, 246, 0.94);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  cursor: default;
+}
+
+.fake-end-sheet {
+  width: min(540px, 100%);
+  padding: 36px 34px;
+  background: #ffffff;
+  color: #161a1d;
+  border: 1px solid #dce1e5;
+  border-radius: 12px;
+  box-shadow: 0 28px 72px rgba(15, 22, 28, 0.1);
+}
+
+.fake-end-sheet__kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: #1c7c61;
+  margin-bottom: 10px;
+}
+
+.fake-end-sheet__title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.fake-end-sheet__copy {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #4f5860;
+}
+
+.fake-end-sheet__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 14px;
+  background: #f4f6f7;
+  border: 1px solid #e1e6ea;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #535d66;
+  margin-bottom: 22px;
+}
+
+.fake-end-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fake-btn-primary {
+  padding: 10px 20px;
+  background: #161a1d;
+  color: #fff;
+  border: 1px solid #161a1d;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.fake-btn-ghost {
+  padding: 9px 18px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgba(130, 140, 150, 0.45);
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+.fake-btn-ghost:hover {
+  border-color: currentColor;
+}
+
+/* M.E.G. SVG Topology & Death Map Sheet */
+.map-sheet {
+  width: min(880px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px 26px;
+  background: #111417;
+  color: #e6e2d8;
+  border: 1px solid #2b3138;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.map-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.map-sheet__head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.map-sheet__head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #8c959e;
+}
+
+.map-sheet__svg-wrap {
+  background: #0a0c0e;
+  border: 1px solid #232930;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.topology-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.map-sheet__inv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: #181d22;
+  border: 1px solid #2e3740;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #e6e2d8;
+}
+
+.inv-pill__tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #66cbb8;
+}
+
+/* M.E.G. 60-Second Encrypted Shortwave Radio Hint Receiver */
+.meg-radio-box {
+  padding: 13px 15px;
+  background: #0d1216;
+  border: 1px solid #26313a;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meg-radio-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meg-radio-box__tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #6cc7b7;
+}
+
+.meg-radio-box__sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #8b96a0;
+}
+
+.meg-radio-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.meg-radio-btn:not(:disabled) {
+  border-color: rgba(102, 203, 184, 0.65);
+  color: #b8fff0;
+}
+
+.meg-radio-bar {
+  width: 100%;
+  height: 3px;
+  background: #1a2128;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.meg-radio-bar__fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #4b8f86, #8ef5e1);
+  transition: width 0.4s ease;
+}
+
+.meg-radio-output {
+  padding: 10px 12px;
+  background: #090d10;
+  border-left: 2px solid #66cbb8;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #e6dfc8;
+}
+
+.map-sheet__notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.note-card {
+  padding: 12px 14px;
+  background: #15191e;
+  border: 1px solid #262d34;
+  border-radius: 6px;
+}
+
+.note-card h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #f0e8d4;
+}
+
+.note-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #9ba4ad;
+}
+
+.map-sheet__foot {
+  padding-top: 8px;
+  border-top: 1px solid #23282e;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Finale Apple-Monograph Dossier Certificate */
+.finale-dossier {
+  width: min(740px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px 30px;
+  background: #f7faf9;
+  color: #10262a;
+  border: 1px solid #c3d9d6;
+  border-radius: 10px;
+  box-shadow: 0 32px 84px rgba(14, 42, 46, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.finale-dossier__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #cfe1df;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #4f7074;
+}
+
+.finale-dossier__rank {
+  padding: 3px 11px;
+  border: 1px solid #16857f;
+  color: #16857f;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.finale-dossier__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.finale-dossier__sub {
+  margin: -6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #5d7f84;
+}
+
+.finale-dossier__narrative {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #355459;
+}
+
+.finale-dossier__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.f-stat {
+  padding: 8px 11px;
+  background: #edf5f4;
+  border: 1px solid #cee0de;
+  border-radius: 6px;
+}
+
+.f-stat span {
+  display: block;
+  font-size: 10.5px;
+  color: #5b7b80;
+}
+
+.f-stat strong {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: #10262a;
+  font-variant-numeric: tabular-nums;
+}
+
+.f-stat--danger strong {
+  color: #b83b2e;
+}
+
+.finale-dossier__map {
+  background: #10191c;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.finale-dossier__map .topology-svg {
+  max-height: 190px;
+}
+
+.finale-dossier__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.f-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #16857f;
+  color: #115e5a;
+  background: rgba(22, 133, 127, 0.08);
+}
+
+.finale-dossier__traps {
+  font-size: 12.5px;
+  line-height: 1.65;
+  padding: 10px 14px;
+  background: #edf5f4;
+  border: 1px solid #cee0de;
+  border-radius: 6px;
+  color: #3a595e;
+}
+
+.finale-dossier__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .finale-dossier__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .omega-term__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Touch & Landscape QQ WebView Safe-Area Ergonomics */
+@media (pointer: coarse) {
+  .cinema-stage {
+    cursor: default;
+  }
+  .hs-zone {
+    cursor: pointer;
+    touch-action: none;
+  }
+  .hs-zone__glint {
+    opacity: 0.34;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  .modal-backdrop,
+  .fake-end-backdrop,
+  .death-screen {
+    touch-action: pan-y;
+  }
+  .omega-term__view,
+  .map-sheet,
+  .finale-dossier {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Compact Landscape HUD & Modals (Both Real Mobile Landscape AND CSS 90deg Software Landscape!) */
+@media (max-height: 520px) {
+  .intro-curtain {
+    padding: 16px 24px;
+    overflow-y: auto;
+  }
+  .intro-curtain__inner {
+    gap: 10px;
+  }
+  .intro-curtain__title {
+    font-size: clamp(26px, 4.8vw, 40px);
+  }
+  .intro-curtain__desc {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .intro-curtain__foot {
+    margin-top: 6px;
+  }
+  .edge-top-left {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .edge-brand__title {
+    font-size: 13.5px;
+  }
+  .edge-meta {
+    font-size: 9.5px;
+  }
+  .edge-top-right {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+  .micro-btn {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+  .edge-back-btn {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(16px, env(safe-area-inset-left));
+    height: 30px;
+    font-size: 11.5px;
+  }
+  .edge-status-pill {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: max(14px, env(safe-area-inset-right));
+    padding: 5px 11px;
+    font-size: 10px;
+  }
+  .subtitle-bar {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: 72vw;
+  }
+  .subtitle-bar__text {
+    padding: 6px 13px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .omega-term {
+    max-height: 92%;
+  }
+  .omega-term__body {
+    min-height: 150px;
+    max-height: 52%;
+  }
+  .omega-term__view {
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .map-sheet,
+  .finale-dossier {
+    max-height: 92%;
+    padding: 16px 20px;
+    gap: 10px;
+  }
+  .fake-end-sheet {
+    padding: 20px 24px;
+  }
+  .fake-end-sheet__title {
+    font-size: 24px;
+  }
+}
+
+body.is-soft-landscape .edge-top-left {
+  top: 12px;
+  left: 18px;
+}
+body.is-soft-landscape .edge-brand__title {
+  font-size: 13.5px;
+}
+body.is-soft-landscape .edge-meta {
+  font-size: 9.5px;
+}
+body.is-soft-landscape .edge-top-right {
+  top: 10px;
+  right: 16px;
+  gap: 6px;
+}
+body.is-soft-landscape .micro-btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+body.is-soft-landscape .edge-back-btn {
+  bottom: 12px;
+  left: 16px;
+  height: 30px;
+  font-size: 11.5px;
+}
+body.is-soft-landscape .edge-status-pill {
+  bottom: 12px;
+  right: 16px;
+  padding: 5px 11px;
+  font-size: 10px;
+}
+body.is-soft-landscape .subtitle-bar {
+  bottom: 14px;
+  max-width: 72%;
+}
+body.is-soft-landscape .subtitle-bar__text {
+  padding: 6px 13px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+body.is-soft-landscape .omega-term,
+body.is-soft-landscape .map-sheet,
+body.is-soft-landscape .finale-dossier {
+  max-height: 92%;
+  padding: 14px 18px;
+}
+body.is-soft-landscape .omega-term__body {
+  min-height: 140px;
+  max-height: 175px;
+}
+body.is-soft-landscape .fake-end-sheet {
+  padding: 18px 22px;
+}
+body.is-soft-landscape .fake-end-sheet__title {
+  font-size: 23px;
+}
+body.is-soft-landscape .death-screen__inner {
+  gap: 10px;
+}
+body.is-soft-landscape .death-screen__title {
+  font-size: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-parallax,
+  .scare-overlay__img {
+    animation: none !important;
+  }
+}
+
+  </style>
 </head>
 <body data-mode="sanctuary" data-level="entry_atrium">
 
@@ -41,7 +1923,7 @@
         <button type="button" id="btn-enter-gallery" class="intro-btn">进入展廊</button>
         <button type="button" id="btn-resume-gallery" class="intro-btn intro-btn--ghost" hidden>继续上次探索</button>
       </div>
-      <div class="intro-curtain__foot">EDITION IV · 3D SPATIAL AUDIO · DESKTOP &amp; MOBILE TOUCH</div>
+      <div class="intro-curtain__foot" id="intro-foot">EDITION IV · INITIALIZING ENGINE...</div>
     </div>
   </div>
 
@@ -288,10 +2170,4082 @@
 
   </div><!-- /#app-shell -->
 
-  <!-- Lightweight Core Engine Loads First (Zero Blocking on Mobile QQ!) -->
-  <script src="audio.js"></script>
-  <script src="levels.js"></script>
-  <script src="game.js"></script>
+  <!-- Inlined Core Engine (V4: Zero Subresource Cache Mismatch in Mobile QQ!) -->
+  <script>
+/**
+ * THE BACKROOMS // TGA-GRADE WWISE-STYLE SPATIAL ADAPTIVE AUDIO ENGINE
+ * Decodes 22 studio-mastered CoreAudio AAC stems from window.BACKROOMS_AUDIO_BANK (zero-CORS),
+ * mixes vertical multi-track scores, real HRTF 3D binaural whispers & footsteps,
+ * acoustic occlusion filtering, and non-repeating randomized orchestral/waterphone scares.
+ */
+(function (global) {
+  'use strict';
+
+  class TGASpatialAudio {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.scoreBus = null;
+      this.occlusionFilter = null;
+      this.sfxBus = null;
+      this.convolver = null;
+      this.reverbSend = null;
+      this.reverbReturn = null;
+
+      this.buffers = new Map();
+      this.decodingPromise = null;
+      this.ready = false;
+      this.muted = false;
+
+      this.currentLevel = null;
+      this.activeScoreSources = [];
+      this.poolLayerGains = [null, null, null];
+      this.poolLockedCount = 0;
+      this.rainGainNode = null;
+      this.tensionSource = null;
+      this.tensionGain = null;
+      this.dripTimer = null;
+      this.uvBuzzOsc = null;
+      this.uvBuzzGain = null;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.decodingPromise || Promise.resolve(true);
+      }
+
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return Promise.resolve(false);
+
+      try {
+        this.ctx = new AudioCtx();
+
+        // Mastering Chain: Soft Glue Compressor + Master Gain
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -9;
+        comp.knee.value = 10;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.18;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : 0.88;
+        this.masterGain.connect(comp);
+        comp.connect(this.ctx.destination);
+
+        // Score Bus -> Dynamic Acoustic Occlusion Filter -> Master
+        this.scoreBus = this.ctx.createGain();
+        this.scoreBus.gain.value = 0.85;
+        this.occlusionFilter = this.ctx.createBiquadFilter();
+        this.occlusionFilter.type = 'lowpass';
+        this.occlusionFilter.frequency.value = 18000;
+        this.occlusionFilter.Q.value = 0.7;
+        this.scoreBus.connect(this.occlusionFilter);
+        this.occlusionFilter.connect(this.masterGain);
+
+        // SFX & 3D Spatial Bus
+        this.sfxBus = this.ctx.createGain();
+        this.sfxBus.gain.value = 0.95;
+        this.sfxBus.connect(this.masterGain);
+
+        // Spatial Convolution Reverb Tail
+        this.convolver = this.ctx.createConvolver();
+        this.convolver.buffer = this._buildImpulse(2.4, 2.6, 0.7);
+        this.reverbSend = this.ctx.createGain();
+        this.reverbSend.gain.value = 0.34;
+        this.reverbReturn = this.ctx.createGain();
+        this.reverbReturn.gain.value = 0.42;
+        this.reverbSend.connect(this.convolver);
+        this.convolver.connect(this.reverbReturn);
+        this.reverbReturn.connect(this.masterGain);
+
+        // Subtle UV 365nm Lamp Hum (only active when UV mode toggled ON)
+        this.uvBuzzOsc = this.ctx.createOscillator();
+        this.uvBuzzGain = this.ctx.createGain();
+        const uvFlt = this.ctx.createBiquadFilter();
+        uvFlt.type = 'bandpass';
+        uvFlt.frequency.value = 420;
+        uvFlt.Q.value = 3.0;
+        this.uvBuzzOsc.type = 'triangle';
+        this.uvBuzzOsc.frequency.value = 210;
+        this.uvBuzzGain.gain.value = 0.0001;
+        this.uvBuzzOsc.connect(uvFlt);
+        uvFlt.connect(this.uvBuzzGain);
+        this.uvBuzzGain.connect(this.sfxBus);
+        this.uvBuzzOsc.start();
+
+        // Set 3D HRTF Listener orientation (facing -Z, up +Y)
+        if (this.ctx.listener) {
+          if (this.ctx.listener.positionX) {
+            this.ctx.listener.positionX.value = 0;
+            this.ctx.listener.positionY.value = 0;
+            this.ctx.listener.positionZ.value = 0;
+            this.ctx.listener.forwardX.value = 0;
+            this.ctx.listener.forwardY.value = 0;
+            this.ctx.listener.forwardZ.value = -1;
+            this.ctx.listener.upX.value = 0;
+            this.ctx.listener.upY.value = 1;
+            this.ctx.listener.upZ.value = 0;
+          }
+        }
+
+        if (global.BACKROOMS_AUDIO_BANK) {
+          this.decodingPromise = this._decodeAudioBank();
+          return this.decodingPromise;
+        }
+        return Promise.resolve(true);
+      } catch (_) {
+        return Promise.resolve(false);
+      }
+    }
+
+    /** Called automatically when async audio_bank.js finishes downloading over mobile networks */
+    onBankReady() {
+      if (!this.ctx || this.ready || this.decodingPromise) return;
+      if (global.BACKROOMS_AUDIO_BANK) {
+        this.decodingPromise = this._decodeAudioBank();
+      }
+    }
+
+    _buildImpulse(dur, decay, damp) {
+      const len = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const env = Math.pow(1 - i / len, decay);
+          const n = (Math.random() * 2 - 1) * env;
+          lp = lp * (1 - damp) + n * damp;
+          d[i] = lp * 0.65;
+        }
+      }
+      return buf;
+    }
+
+    async _decodeAudioBank() {
+      const bank = global.BACKROOMS_AUDIO_BANK;
+      if (!bank || !this.ctx) return false;
+      const entries = Object.entries(bank);
+      await Promise.all(
+        entries.map(async ([key, b64]) => {
+          try {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const decoded = await this.ctx.decodeAudioData(bytes.buffer.slice(0));
+            this.buffers.set(key, decoded);
+          } catch (_) {
+            // Silently tolerate individual decode failure without blocking others
+          }
+        })
+      );
+      this.ready = true;
+      if (this.currentLevel) {
+        this.setLevel(this.currentLevel, true);
+      }
+      return true;
+    }
+
+    toggleMute() {
+      this.init();
+      this.muted = !this.muted;
+      if (this.masterGain && this.ctx) {
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.88, now, 0.08);
+      }
+      return this.muted;
+    }
+
+    isMuted() {
+      return this.muted;
+    }
+
+    resumeIfSuspended() {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    setUVMode(isUV) {
+      if (!this.ctx || !this.uvBuzzGain) return;
+      const now = this.ctx.currentTime;
+      this.uvBuzzGain.gain.setTargetAtTime(isUV ? 0.018 : 0.0001, now, 0.08);
+      this.playClick(isUV ? 760 : 420);
+    }
+
+    /** Acoustic Occlusion: 0 = wide open space, 1 = heavily muffled behind thick concrete/door */
+    setOcclusion(amount) {
+      if (!this.ctx || !this.occlusionFilter) return;
+      const clamped = Math.max(0, Math.min(1, amount));
+      const freq = 18000 * Math.pow(480 / 18000, clamped);
+      this.occlusionFilter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.35);
+    }
+
+    setProximityTension(level, isDanger) {
+      if (!this.ctx || !this.ready || this.muted) return;
+      if (isDanger && level > 0.72 && Math.random() < 0.018) {
+        // Subtle waterphone ghost harmonic shimmer when cursor touches lethal anomaly!
+        this._playOneShot('foley_waterphone', {
+          gain: 0.065 * level,
+          rate: 0.65 + Math.random() * 0.25,
+          pan: (Math.random() - 0.5) * 1.4,
+          reverb: true,
+        });
+      }
+    }
+
+    _stopScoreSources() {
+      if (this.dripTimer) {
+        clearInterval(this.dripTimer);
+        this.dripTimer = null;
+      }
+      const old = this.activeScoreSources.slice();
+      this.activeScoreSources = [];
+      this.poolLayerGains = [null, null, null];
+      this.poolLockedCount = 0;
+      this.rainGainNode = null;
+      const now = this.ctx ? this.ctx.currentTime : 0;
+      old.forEach(({ src, gain }) => {
+        try {
+          if (gain && this.ctx) {
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setTargetAtTime(0.0001, now, 0.28);
+          }
+          setTimeout(() => {
+            try { src.stop(); } catch (_) {}
+            try { src.disconnect(); } catch (_) {}
+          }, 950);
+        } catch (_) {}
+      });
+    }
+
+    _startLoopStem(key, targetGain, rate, dest) {
+      const buf = this.buffers.get(key);
+      if (!buf || !this.ctx) return null;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.playbackRate.value = rate || 1.0;
+      const gain = this.ctx.createGain();
+      const now = this.ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(targetGain, now + 1.15);
+      src.connect(gain);
+      gain.connect(dest || this.scoreBus);
+      src.start(now);
+      this.activeScoreSources.push({ src, gain, key });
+      return gain;
+    }
+
+    setLevel(levelId, forceRestart) {
+      if (!forceRestart && this.currentLevel === levelId && this.activeScoreSources.length > 0) {
+        this._applyRoomOcclusionForScene(levelId);
+        return;
+      }
+      this.currentLevel = levelId;
+      if (!this.ctx || !this.ready) return;
+
+      this._stopScoreSources();
+      this._applyRoomOcclusionForScene(levelId);
+
+      if (levelId === 'entry_atrium' || levelId === 'entry') {
+        this._startLoopStem('score_frontrooms', 0.48, 1.0);
+      } else if (levelId.startsWith('level0') || levelId.startsWith('l0_') || levelId.startsWith('manila')) {
+        // The Caretaker decayed memory version of Frontrooms Grand Piano!
+        this._startLoopStem('score_level0', levelId.startsWith('manila') ? 0.34 : 0.52, 1.0);
+      } else if (levelId.startsWith('level1') || levelId.startsWith('l1_')) {
+        this._startLoopStem('score_level1', 0.56, 1.0);
+        // Subtle cavernous water drops in Level 1
+        this.dripTimer = setInterval(() => {
+          if (this.muted || !this.ctx || (!this.currentLevel.startsWith('level1') && !this.currentLevel.startsWith('l1_'))) return;
+          if (Math.random() < 0.45) {
+            this._playWaterDrip(820 + Math.random() * 620, 0.055, (Math.random() - 0.5) * 3.5);
+          }
+        }, 3200);
+      } else if (levelId.startsWith('level2') || levelId.startsWith('l2_')) {
+        this._startLoopStem('score_level2', 0.54, 1.0);
+      } else if (levelId.startsWith('level4') || levelId.startsWith('l4_')) {
+        this._startLoopStem('score_level4', 0.44, 1.0);
+        this.rainGainNode = this._startLoopStem('foley_rain_window', 0.46, 1.0);
+      } else if (levelId === 'the_end') {
+        // -6.2 dB chilling vacuum silence: near-zero audio so every distant latch knock pierces your ear!
+      } else if (levelId.startsWith('hub')) {
+        this._startLoopStem('score_hub', 0.52, 1.0);
+      } else if (levelId.startsWith('level37') || levelId.startsWith('l37_')) {
+        // Vertical 3-layer synchronized Poolrooms Cathedral Score!
+        const g1 = this._startLoopStem('score_pool_1', 0.46, 1.0);
+        const g2 = this._startLoopStem('score_pool_2', 0.0001, 1.0);
+        const g3 = this._startLoopStem('score_pool_3', 0.0001, 1.0);
+        this.poolLayerGains = [g1, g2, g3];
+        if (this.poolLockedCount > 0) {
+          this.setPoolHarmony(this.poolLockedCount);
+        }
+      }
+    }
+
+    _applyRoomOcclusionForScene(sceneId) {
+      if (sceneId.startsWith('manila')) {
+        this.setOcclusion(0.68); // Warm thick-walled shelter behind Level 0 buzz
+      } else if (sceneId === 'l2_valves' || sceneId === 'l1_crates' || sceneId === 'hub_door37') {
+        this.setOcclusion(0.28); // Intimate focused macro acoustics
+      } else if (sceneId === 'l4_corridor') {
+        this.setOcclusion(0.36); // Rain slightly muffled inside concrete exit hall
+      } else {
+        this.setOcclusion(0.0);
+      }
+    }
+
+    /** Dynamically swell Level 37 vertical choir/celesta layers as skylights lock in! */
+    setPoolHarmony(lockedCount) {
+      this.poolLockedCount = Math.max(0, Math.min(3, lockedCount || 0));
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const [, g2, g3] = this.poolLayerGains;
+      if (g2) g2.gain.setTargetAtTime(this.poolLockedCount >= 1 ? 0.34 + this.poolLockedCount * 0.09 : 0.0001, now, 0.7);
+      if (g3) g3.gain.setTargetAtTime(this.poolLockedCount >= 3 ? 0.54 : 0.0001, now, 1.1);
+    }
+
+    setSteamIntensity(norm) {
+      // Modulates Level 2 score urgency subtly
+      if (!this.ctx || !this.occlusionFilter) return;
+      if (this.currentLevel && (this.currentLevel.startsWith('level2') || this.currentLevel.startsWith('l2_'))) {
+        this.setOcclusion(Math.max(0, (1 - norm) * 0.25));
+      }
+    }
+
+    /* ==================== TRUE 3D BINAURAL HRTF SPATIAL SOUND ==================== */
+
+    _createHRTFPanner(x, y, z) {
+      const p = this.ctx.createPanner();
+      p.panningModel = 'HRTF';
+      p.distanceModel = 'inverse';
+      p.refDistance = 1.0;
+      p.maxDistance = 18.0;
+      p.rolloffFactor = 1.35;
+      p.positionX.value = x;
+      p.positionY.value = y;
+      p.positionZ.value = z;
+      return p;
+    }
+
+    /**
+     * Hellblade / P.T. signature effect: real breathy reverse-reverb whisper circling behind your head!
+     * angleDeg: -90 = left ear, 0 = front, +90 = right ear, 180 = directly behind neck
+     */
+    playSpatialWhisper(key, startAngleDeg, endAngleDeg, distMeters) {
+      this.init();
+      if (!this.ctx || !this.ready || this.muted) return;
+      const buf = this.buffers.get(key);
+      if (!buf) return;
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = 0.94 + Math.random() * 0.1;
+
+      const dist = distMeters || 1.1;
+      const rad1 = (startAngleDeg * Math.PI) / 180;
+      const rad2 = (endAngleDeg * Math.PI) / 180;
+      const panner = this._createHRTFPanner(Math.sin(rad1) * dist, 0.05, -Math.cos(rad1) * dist);
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.72;
+
+      src.connect(panner);
+      panner.connect(gain);
+      gain.connect(this.sfxBus);
+      gain.connect(this.reverbSend);
+
+      const now = this.ctx.currentTime;
+      const dur = buf.duration / src.playbackRate.value;
+      panner.positionX.linearRampToValueAtTime(Math.sin(rad2) * dist, now + dur);
+      panner.positionZ.linearRampToValueAtTime(-Math.cos(rad2) * dist, now + dur);
+
+      src.start(now);
+    }
+
+    /** Play wet concrete footstep at exact 3D coordinates (drives Level 1 sound-localization!) */
+    playSpatialFootstep(xMeters, zMeters, gainScale) {
+      this.init();
+      if (!this.ctx || !this.ready || this.muted) return;
+      const buf = this.buffers.get('foley_step_wet');
+      if (!buf) return;
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = 0.86 + Math.random() * 0.24;
+
+      const panner = this._createHRTFPanner(xMeters, -0.6, zMeters);
+      const gain = this.ctx.createGain();
+      gain.gain.value = gainScale || 0.9;
+
+      src.connect(panner);
+      panner.connect(gain);
+      gain.connect(this.sfxBus);
+      gain.connect(this.reverbSend);
+      src.start(this.ctx.currentTime);
+    }
+
+    /** Play hollow wooden latch knock in 3D space (used in The End -6.2 dB escape!) */
+    playSpatialKnock(xMeters, zMeters) {
+      this.init();
+      if (!this.ctx || !this.ready || this.muted) return;
+      const buf = this.buffers.get('foley_door_latch');
+      if (!buf) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = 0.92 + Math.random() * 0.14;
+      const panner = this._createHRTFPanner(xMeters || 2.8, 0, zMeters || -1.2);
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.78;
+      src.connect(panner);
+      panner.connect(gain);
+      gain.connect(this.sfxBus);
+      src.start(this.ctx.currentTime);
+    }
+
+    /* ==================== NON-REPEATING TGA JUMPSCARE DIRECTOR ==================== */
+
+    playJumpscare(variant) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+
+      // Instant 25ms vacuum duck for maximum visceral shock contrast!
+      this.scoreBus.gain.cancelScheduledValues(now);
+      this.scoreBus.gain.setTargetAtTime(0.0001, now, 0.01);
+
+      const t0 = now + 0.025;
+      const jitterA = 0.90 + Math.random() * 0.22;
+      const jitterB = 0.84 + Math.random() * 0.30;
+
+      // Layer 1: CoreAudio Orchestral Timpani + Screaming Strings Stinger
+      this._playOneShot('stinger_orchestral', { gain: 0.96, rate: jitterA, when: t0, pan: -0.15 });
+      // Layer 2: 24-Mode Horror Waterphone Metal Screech (offset & opposite stereo!)
+      this._playOneShot('foley_waterphone', { gain: 0.82, rate: jitterB, when: t0 + 0.03, pan: 0.25, reverb: true });
+
+      // Layer 3: Variant Signature Real Foley
+      if (variant === 'window') {
+        this._playOneShot('foley_glass_shatter', { gain: 1.0, rate: 0.95 + Math.random() * 0.12, when: t0, reverb: true });
+      } else if (variant === 'glitch') {
+        this._playOneShot('foley_tape_tear', { gain: 0.98, rate: 0.9 + Math.random() * 0.2, when: t0 });
+      } else if (variant === 'pipe') {
+        this._playOneShot('foley_valve_metal', { gain: 0.88, rate: 0.65, when: t0, reverb: true });
+        this._playOneShot('foley_tape_tear', { gain: 0.65, rate: 0.82, when: t0 + 0.04 });
+      } else {
+        this._playOneShot('whisper_still', { gain: 0.72, rate: 1.42, when: t0 + 0.02, pan: 0.0 });
+        this._playOneShot('foley_tape_tear', { gain: 0.68, rate: 1.08, when: t0 });
+      }
+
+      // Restore score softly after shock settles
+      setTimeout(() => {
+        if (this.ctx && this.scoreBus) {
+          this.scoreBus.gain.setTargetAtTime(0.85, this.ctx.currentTime, 0.9);
+        }
+      }, 1700);
+    }
+
+    _playOneShot(key, opts) {
+      const buf = this.buffers.get(key);
+      if (!buf || !this.ctx) return;
+      const o = opts || {};
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = o.rate || 1.0;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = o.gain != null ? o.gain : 0.7;
+
+      let tail = src;
+      if (typeof o.pan === 'number' && this.ctx.createStereoPanner) {
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = Math.max(-1, Math.min(1, o.pan));
+        tail.connect(panner);
+        tail = panner;
+      }
+
+      tail.connect(gain);
+      gain.connect(this.sfxBus);
+      if (o.reverb) gain.connect(this.reverbSend);
+
+      src.start(o.when || this.ctx.currentTime);
+    }
+
+    /* ==================== TACTILE INTERACTION FOLEY ==================== */
+
+    playClick(freq) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq || 540, now);
+      osc.frequency.exponentialRampToValueAtTime((freq || 540) * 0.42, now + 0.028);
+      g.gain.setValueAtTime(0.055, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+      osc.connect(g);
+      g.connect(this.sfxBus);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    playStep() {
+      this.playSpatialFootstep((Math.random() - 0.5) * 0.4, -0.5, 0.42);
+    }
+
+    playNoClipBreak() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      this._playOneShot('foley_tape_tear', { gain: 0.92, rate: 0.78, reverb: true });
+      this._playOneShot('foley_waterphone', { gain: 0.42, rate: 0.55, reverb: true });
+    }
+
+    playLightsOut(isDark) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      this._playOneShot('foley_door_latch', { gain: 0.78, rate: isDark ? 0.55 : 0.85, reverb: true });
+      if (isDark) {
+        setTimeout(() => {
+          if (!this.muted) this.playSpatialWhisper('whisper_still', -115, 110, 1.0);
+        }, 700);
+      }
+    }
+
+    playValveTurn() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      this._playOneShot('foley_valve_metal', { gain: 0.82, rate: 0.9 + Math.random() * 0.2, reverb: true });
+    }
+
+    playDoorUnlock() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      this._playOneShot('foley_door_latch', { gain: 0.88, rate: 1.0, reverb: true });
+    }
+
+    /** Level 0 fluorescent ballast voltage sag (auditory cue for No-clip window) */
+    playVoltageDip(enteringDip) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(enteringDip ? 120 : 88, now);
+      osc.frequency.exponentialRampToValueAtTime(enteringDip ? 78 : 120, now + 0.32);
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = enteringDip ? 140 : 210;
+      flt.Q.value = 2.4;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(enteringDip ? 0.13 : 0.07, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(this.sfxBus);
+      osc.start(now);
+      osc.stop(now + 0.45);
+      this.setOcclusion(enteringDip ? 0.48 : 0.0);
+    }
+
+    /** Crystal single-note celesta chime (used on endings & harmonic feedback) */
+    playChime(freq) {
+      this.playSkylightHarmony([freq || 440], true);
+    }
+
+    playTerminalKey() {
+      this.playClick(920 + Math.random() * 140);
+    }
+
+    playWarning() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      this._playOneShot('foley_waterphone', { gain: 0.42, rate: 0.72 + Math.random() * 0.14, reverb: true });
+    }
+
+    playSoftScare(side) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const whispers = ['whisper_behind', 'whisper_cn1', 'whisper_cn2'];
+      const pick = whispers[Math.floor(Math.random() * whispers.length)];
+      const startDeg = side < 0 ? -125 : 125;
+      const endDeg = side < 0 ? -55 : 55;
+      this.playSpatialWhisper(pick, startDeg, endDeg, 0.85);
+    }
+
+    playAlmondWater() {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      this._playWaterDrip(620, 0.12, 0);
+      setTimeout(() => this._playWaterDrip(880, 0.1, 0.2), 110);
+    }
+
+    playHeartbeat(intensity) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const amp = Math.max(0.08, Math.min(0.32, (intensity || 0.65) * 0.3));
+      [0, 0.19].forEach((off, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(idx === 0 ? 60 : 48, now + off);
+        osc.frequency.exponentialRampToValueAtTime(26, now + off + 0.15);
+        g.gain.setValueAtTime(0.0001, now + off);
+        g.gain.linearRampToValueAtTime(idx === 0 ? amp : amp * 0.72, now + off + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.18);
+        osc.connect(g);
+        g.connect(this.sfxBus);
+        osc.start(now + off);
+        osc.stop(now + off + 0.2);
+      });
+    }
+
+    /** Level 37 True Acoustic Harmony Tuner (audible beating when out of tune, pure crystal Fmaj triad when locked!) */
+    playSkylightHarmony(freqs, locked) {
+      this.init();
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      freqs.forEach((f, idx) => {
+        [1, 2.002].forEach((mult, hIdx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f * mult;
+          const amp = (hIdx === 0 ? 0.11 : 0.03) * (locked ? 1.25 : 0.85);
+          g.gain.setValueAtTime(0.0001, now + idx * 0.04);
+          g.gain.linearRampToValueAtTime(amp, now + idx * 0.04 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+          osc.connect(g);
+          g.connect(this.sfxBus);
+          g.connect(this.reverbSend);
+          osc.start(now + idx * 0.04);
+          osc.stop(now + 2.5);
+        });
+      });
+    }
+
+    _playWaterDrip(freq, vol, panX) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * 0.74, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.48, now + 0.055);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol || 0.06, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      const panner = this._createHRTFPanner(panX || 0, -0.4, -2.5);
+      osc.connect(panner);
+      panner.connect(g);
+      g.connect(this.sfxBus);
+      g.connect(this.reverbSend);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    }
+  }
+
+  global.BackroomsAudio = new TGASpatialAudio();
+})(window);
+
+  </script>
+  <script>
+/**
+ * THE BACKROOMS // 42-PLATE FIRST-PERSON EXPLORATION GRAPH & WIKIDOT CANON DATA
+ * Zero hand-holding spoilers. Pure diegetic clues, cross-level ciphers,
+ * 365nm UV forensic markings, and 60s-unlockable cryptic M.E.G. shortwave hints.
+ */
+(function (global) {
+  'use strict';
+
+  const SCARES = {
+    smiler: {
+      id: 'smiler',
+      entityName: 'Entity 3 · 笑魇（Smiler）',
+      audioVariant: 'smiler',
+      frames: ['assets/scare_smiler_1.jpg', 'assets/scare_smiler_2.jpg', 'assets/scare_smiler_3.jpg'],
+      durations: [130, 120, 680],
+    },
+    lurker: {
+      id: 'lurker',
+      entityName: '暗影伏击实体（Shadow Entity）',
+      audioVariant: 'lurker',
+      frames: ['assets/scare_lurker_1.jpg', 'assets/scare_lurker_2.jpg', 'assets/scare_lurker_3.jpg'],
+      durations: [140, 110, 680],
+    },
+    window: {
+      id: 'window',
+      entityName: 'Entity 2 · 窗户（The Windows）',
+      audioVariant: 'window',
+      frames: ['assets/scare_window_1.jpg', 'assets/scare_window_2.jpg', 'assets/scare_window_3.jpg'],
+      durations: [160, 120, 720],
+    },
+    pipe: {
+      id: 'pipe',
+      entityName: 'Level 2 管道暗影潜行者',
+      audioVariant: 'pipe',
+      frames: ['assets/scare_pipe_1.jpg', 'assets/scare_pipe_2.jpg'],
+      durations: [155, 700],
+    },
+    the_end: {
+      id: 'the_end',
+      entityName: '「终末」伪现实崩坏异常',
+      audioVariant: 'glitch',
+      frames: ['assets/scare_end_1.jpg', 'assets/scare_end_2.jpg', 'assets/scare_end_3.jpg'],
+      durations: [150, 130, 720],
+    },
+  };
+
+  const SCENES = {
+    /* ==================== ACT 0: THE FRONTROOMS ==================== */
+    entry_atrium: {
+      id: 'entry_atrium',
+      zone: 'frontrooms',
+      mode: 'sanctuary',
+      title: 'SOLSTICE · 入口主厅',
+      tabTitle: 'SOLSTICE // 空间建筑数字展廊',
+      faviconTone: 'gallery',
+      meta: 'FRONTROOMS · 21.4°C',
+      image: 'assets/entry_atrium.jpg',
+      beamRadius: 210,
+      preload: ['assets/entry_frontrooms.jpg', 'assets/reveal_entry_frontrooms.jpg'],
+      hotspots: [
+        { id: 'bench', x: 38, y: 80, r: 95, label: '石材长椅', kind: 'inspect' },
+        { id: 'to_corridor04', x: 66, y: 60, r: 125, label: '步入 04 号展廊', kind: 'move' },
+      ],
+    },
+
+    entry: {
+      id: 'entry',
+      zone: 'frontrooms',
+      mode: 'sanctuary',
+      title: 'SOLSTICE · 04 号展廊',
+      tabTitle: 'SOLSTICE · 04 号展廊',
+      faviconTone: 'gallery',
+      meta: 'FRONTROOMS · 墙缝读数漂移',
+      image: 'assets/entry_frontrooms.jpg',
+      revealImage: 'assets/reveal_entry_frontrooms.jpg',
+      beamRadius: 195,
+      backTo: 'entry_atrium',
+      backLabel: '退回入口主厅',
+      preload: ['assets/level0_lobby.jpg', 'assets/reveal_level0_lobby.jpg'],
+      hotspots: [
+        { id: 'gallery_end', x: 24, y: 49, r: 100, label: '展廊深处', kind: 'inspect' },
+        {
+          id: 'wall_seam',
+          x: 68,
+          y: 49,
+          r: 105,
+          label: '混凝土异常接缝',
+          kind: 'noclip',
+          holdMs: 1450,
+          alignLeft: true,
+        },
+      ],
+    },
+
+    /* ==================== ACT 1: LEVEL 0 & MANILA ROOM ==================== */
+    level0: {
+      id: 'level0',
+      zone: 'level0',
+      mode: 'horror',
+      flicker: true,
+      title: 'Level 0 · 教学关卡',
+      tabTitle: '不要往回看',
+      faviconTone: 'yellow',
+      meta: 'CLASS 1 · 60Hz 荧光嗡鸣',
+      image: 'assets/level0_lobby.jpg',
+      revealImage: 'assets/reveal_level0_lobby.jpg',
+      beamRadius: 235,
+      preload: [
+        'assets/l0_corridor_deep.jpg',
+        'assets/level1_warehouse.jpg',
+        'assets/reveal_level1_warehouse.jpg',
+        'assets/scare_lurker_1.jpg',
+        'assets/scare_lurker_2.jpg',
+        'assets/scare_lurker_3.jpg',
+      ],
+      hotspots: [
+        { id: 'sticky_note', x: 28, y: 44, r: 85, label: '发黄便利贴', kind: 'inspect' },
+        { id: 'pillar_scratches', x: 28, y: 59, r: 85, label: '柱面炭笔划痕', kind: 'inspect' },
+        { id: 'hallway_deep', x: 41, y: 50, r: 105, label: '前方门廊', kind: 'move' },
+        {
+          id: 'dark_wall_noclip',
+          x: 84,
+          y: 45,
+          r: 115,
+          label: '颜色下陷的暗墙',
+          kind: 'noclip',
+          holdMs: 1450,
+          alignLeft: true,
+        },
+      ],
+    },
+
+    l0_deep: {
+      id: 'l0_deep',
+      zone: 'level0',
+      mode: 'horror',
+      flicker: true,
+      title: 'Level 0 · 迷宫深处',
+      tabTitle: '你刚才经过这里吗？',
+      faviconTone: 'yellow',
+      meta: 'NON-EUCLIDEAN · SECTOR #001',
+      image: 'assets/l0_corridor_deep.jpg',
+      beamRadius: 225,
+      backTo: 'level0',
+      backLabel: '折返主大厅',
+      preload: ['assets/l0_deadend_ambush.jpg', 'assets/manila_room.jpg'],
+      hotspots: [
+        { id: 'left_dark_hall', x: 22, y: 52, r: 110, label: '左侧漆黑暗廊', kind: 'danger' },
+        { id: 'blistered_wall', x: 54, y: 48, r: 100, label: '受潮起泡墙面', kind: 'inspect' },
+        { id: 'manila_door', x: 82, y: 50, r: 105, label: '素色门框', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    l0_deadend: {
+      id: 'l0_deadend',
+      zone: 'level0',
+      mode: 'horror',
+      flicker: true,
+      title: 'Level 0 · 死胡同暗角',
+      tabTitle: '它就在墙纸后面',
+      faviconTone: 'danger',
+      meta: '荧光灯烧毁 · 空气凝滞',
+      image: 'assets/l0_deadend_ambush.jpg',
+      beamRadius: 205,
+      backTo: 'l0_deep',
+      backLabel: '后退离开',
+      preload: ['assets/scare_lurker_1.jpg', 'assets/scare_lurker_2.jpg', 'assets/scare_lurker_3.jpg'],
+      hotspots: [
+        { id: 'torn_slit_trap', x: 56, y: 48, r: 120, label: '裂开的黑色缝隙', kind: 'danger' },
+        { id: 'puddle_inspect', x: 56, y: 78, r: 95, label: '地面积水倒影', kind: 'inspect' },
+      ],
+    },
+
+    manila: {
+      id: 'manila',
+      zone: 'manila',
+      mode: 'dim',
+      title: '马尼拉房间',
+      tabTitle: '马尼拉房间 // 孤立效应暂停',
+      faviconTone: 'yellow',
+      meta: 'THE MANILA ROOM · 静默死胡同',
+      image: 'assets/manila_room.jpg',
+      beamRadius: 250,
+      preload: ['assets/l0_manila_desk_macro.jpg', 'assets/level0_lobby.jpg'],
+      hotspots: [
+        { id: 'exit_manila', x: 20, y: 50, r: 115, label: '返回 Level 0 主厅', kind: 'move' },
+        { id: 'inspect_desk', x: 65, y: 61, r: 125, label: '木桌上的档案', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    manila_desk: {
+      id: 'manila_desk',
+      zone: 'manila',
+      mode: 'dim',
+      title: '马尼拉房间 · M.E.G. 案头',
+      tabTitle: 'M.E.G. 勘探活页本',
+      faviconTone: 'yellow',
+      meta: 'FIELD MANUAL · FRAGMENT I',
+      image: 'assets/l0_manila_desk_macro.jpg',
+      beamRadius: 260,
+      backTo: 'manila',
+      backLabel: '离开桌面',
+      preload: ['assets/manila_room.jpg'],
+      hotspots: [
+        { id: 'read_binder', x: 48, y: 50, r: 150, label: '翻阅 M.E.G. 活页手册', kind: 'inspect' },
+        { id: 'brass_compass', x: 89, y: 74, r: 95, label: '失灵的黄铜罗盘', kind: 'inspect', alignLeft: true },
+      ],
+    },
+
+    /* ==================== ACT 2: LEVEL 1 HABITABLE ZONE ==================== */
+    level1: {
+      id: 'level1',
+      zone: 'level1',
+      mode: 'horror',
+      hasBlackout: true,
+      title: 'Level 1 · 宜居地带',
+      tabTitle: '灯快熄了',
+      faviconTone: 'slate',
+      meta: 'CLASS 1 · 供电电压不稳',
+      image: 'assets/level1_warehouse.jpg',
+      revealImage: 'assets/reveal_level1_warehouse.jpg',
+      beamRadius: 230,
+      preload: [
+        'assets/l1_crates_macro.jpg',
+        'assets/l1_to_l2_transition.jpg',
+        'assets/l1_hub_junction.jpg',
+        'assets/scare_smiler_1.jpg',
+        'assets/scare_smiler_2.jpg',
+        'assets/scare_smiler_3.jpg',
+      ],
+      hotspots: [
+        { id: 'hub_corridor', x: 15, y: 49, r: 105, label: '左侧入口分岔廊', kind: 'move' },
+        { id: 'crates_closeup', x: 26, y: 77, r: 120, label: '随机补给箱', kind: 'move' },
+        { id: 'shadow_eyes_trap', x: 30.5, y: 50, r: 78, label: '暗处反光点', kind: 'danger' },
+        { id: 'pillar_chalk', x: 49, y: 44, r: 105, label: '中央混凝土柱面', kind: 'inspect' },
+        { id: 'to_l1_l2', x: 82, y: 54, r: 115, label: '右侧延伸走廊', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    l1_crates: {
+      id: 'l1_crates',
+      zone: 'level1',
+      mode: 'horror',
+      title: 'Level 1 · 随机补给箱',
+      tabTitle: '补给箱会在视线外消失',
+      faviconTone: 'slate',
+      meta: 'OBJECT 1 · SUPPLY CRATES',
+      image: 'assets/l1_crates_macro.jpg',
+      beamRadius: 245,
+      backTo: 'level1',
+      backLabel: '返回仓库大厅',
+      preload: ['assets/scare_lurker_1.jpg', 'assets/scare_lurker_2.jpg', 'assets/scare_lurker_3.jpg'],
+      hotspots: [
+        { id: 'take_supplies', x: 33, y: 48, r: 145, label: '塑料补给箱', kind: 'inspect' },
+        { id: 'cursed_box', x: 69, y: 52, r: 135, label: '潮湿旧纸箱', kind: 'danger', alignLeft: true },
+      ],
+    },
+
+    l1_fork: {
+      id: 'l1_fork',
+      zone: 'level1',
+      mode: 'horror',
+      title: 'Level 1 · 入口分岔廊',
+      tabTitle: '分岔在重复',
+      faviconTone: 'slate',
+      meta: 'HUB SEQUENCE · SPATIAL DIVERGENCE',
+      image: 'assets/l1_hub_junction.jpg',
+      beamRadius: 235,
+      backTo: 'level1',
+      backLabel: '退回仓库大厅',
+      preload: ['assets/l1_hub_doors_ab.jpg'],
+      hotspots: [
+        { id: 'fork_left', x: 25, y: 54, r: 130, label: '左侧暗廊 (L)', kind: 'move' },
+        { id: 'fork_center_doubleback', x: 50, y: 50, r: 110, label: '直廊穿门并折返', kind: 'inspect' },
+        { id: 'fork_right', x: 75, y: 54, r: 130, label: '右侧雾廊 (R)', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    l1_doors: {
+      id: 'l1_doors',
+      zone: 'level1',
+      mode: 'horror',
+      title: 'Level 1 · 双门静室',
+      tabTitle: '两扇一模一样的门',
+      faviconTone: 'slate',
+      meta: 'IDENTICAL CHAMBER · A / B',
+      image: 'assets/l1_hub_doors_ab.jpg',
+      beamRadius: 245,
+      backTo: 'level1',
+      backLabel: '退回仓库大厅',
+      preload: ['assets/the_hub.jpg'],
+      hotspots: [
+        { id: 'door_a', x: 38, y: 56, r: 115, label: '铁门 A', kind: 'move' },
+        { id: 'door_b', x: 62, y: 56, r: 115, label: '铁门 B', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    l1_to_l2: {
+      id: 'l1_to_l2',
+      zone: 'level1',
+      mode: 'horror',
+      title: '延伸维护廊道 · 过渡区',
+      tabTitle: '空气开始发烫了',
+      faviconTone: 'amber',
+      meta: 'TRANSITION · LEVEL 1 → LEVEL 2',
+      image: 'assets/l1_to_l2_transition.jpg',
+      beamRadius: 235,
+      backTo: 'level1',
+      backLabel: '退回 Level 1 仓库',
+      preload: ['assets/level2_pipes.jpg', 'assets/reveal_level2_pipes.jpg'],
+      hotspots: [
+        { id: 'pipes_preview', x: 25, y: 54, r: 110, label: '渗油锈蚀铁管', kind: 'inspect' },
+        { id: 'enter_level2', x: 50, y: 52, r: 120, label: '继续深入管道廊道', kind: 'move' },
+      ],
+    },
+
+    /* ==================== ACT 3: LEVEL 2 PIPE DREAMS ==================== */
+    level2: {
+      id: 'level2',
+      zone: 'level2',
+      mode: 'horror',
+      title: 'Level 2 · 管道噩梦',
+      tabTitle: '管壁滚烫',
+      faviconTone: 'amber',
+      meta: 'CLASS 2 · 高温蒸汽泄漏',
+      image: 'assets/level2_pipes.jpg',
+      revealImage: 'assets/reveal_level2_pipes.jpg',
+      beamRadius: 230,
+      backTo: 'l1_to_l2',
+      backLabel: '退回 Level 1 过渡廊',
+      preload: [
+        'assets/l2_valves_macro.jpg',
+        'assets/l2_dark_end_close.jpg',
+        'assets/level4_office.jpg',
+        'assets/reveal_level4_office.jpg',
+        'assets/scare_pipe_1.jpg',
+        'assets/scare_pipe_2.jpg',
+      ],
+      hotspots: [
+        { id: 'valves_closeup', x: 18, y: 55, r: 120, label: '左侧三联压力阀组', kind: 'move' },
+        { id: 'dark_vanishing_gaze', x: 49, y: 50, r: 95, label: '漆黑走廊尽头', kind: 'danger' },
+        { id: 'l2_to_l4_door', x: 80, y: 58, r: 120, label: '右侧未锁维护门', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    l2_valves: {
+      id: 'l2_valves',
+      zone: 'level2',
+      mode: 'horror',
+      title: 'Level 2 · 三联耦合压差阀组',
+      tabTitle: 'MANIFOLD // 三联耦合压差',
+      faviconTone: 'amber',
+      meta: 'COUPLED HYDRAULIC MANIFOLD · TARGET 30–40 BAR',
+      image: 'assets/l2_valves_macro.jpg',
+      beamRadius: 255,
+      backTo: 'level2',
+      backLabel: '退回管道走廊',
+      preload: ['assets/level2_pipes.jpg'],
+      hotspots: [
+        { id: 'valve_a', x: 24, y: 66, r: 108, label: '旋转左阀 A（冷凝）', kind: 'inspect' },
+        { id: 'valve_b', x: 50, y: 66, r: 108, label: '旋转中阀 B（主干）', kind: 'inspect' },
+        { id: 'valve_c', x: 76, y: 66, r: 108, label: '旋转右阀 C（旁路）', kind: 'inspect', alignLeft: true },
+        { id: 'valve_reset', x: 50, y: 86, r: 85, label: '拉动泄压复位杆', kind: 'inspect' },
+      ],
+    },
+
+    l2_dark: {
+      id: 'l2_dark',
+      zone: 'level2',
+      mode: 'horror',
+      title: 'Level 2 · 灼热深廊',
+      tabTitle: '温度超过 48°C',
+      faviconTone: 'danger',
+      meta: '48.6°C · 极端高温死廊',
+      image: 'assets/l2_dark_end_close.jpg',
+      beamRadius: 195,
+      backTo: 'level2',
+      backLabel: '立刻掉头撤回',
+      preload: ['assets/scare_pipe_1.jpg', 'assets/scare_pipe_2.jpg'],
+      hotspots: [
+        { id: 'dark_entity_approach', x: 50, y: 52, r: 120, label: '黑暗深处的佝偻轮廓', kind: 'danger' },
+      ],
+    },
+
+    /* ==================== ACT 4: LEVEL 4 & THE END TRAP ==================== */
+    level4: {
+      id: 'level4',
+      zone: 'level4',
+      mode: 'dim',
+      rain: true,
+      title: 'Level 4 · 废弃办公室',
+      tabTitle: '别看那扇暖色的窗',
+      faviconTone: 'office',
+      meta: 'CLASS 1 · 窗外冷雨 · OMEGA 节点',
+      image: 'assets/level4_office.jpg',
+      revealImage: 'assets/reveal_level4_office.jpg',
+      beamRadius: 240,
+      preload: [
+        'assets/l4_corridor_neon.jpg',
+        'assets/scare_window_1.jpg',
+        'assets/scare_window_2.jpg',
+        'assets/scare_window_3.jpg',
+      ],
+      hotspots: [
+        { id: 'omega_crt', x: 21.5, y: 57, r: 115, label: 'M.E.G. 复古终端', kind: 'inspect' },
+        { id: 'golden_window', x: 54.5, y: 41, r: 125, label: '未涂黑的金色雨窗', kind: 'danger' },
+        { id: 'l4_exit_hall', x: 90, y: 50, r: 110, label: '右侧出口走廊', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    l4_corridor: {
+      id: 'l4_corridor',
+      zone: 'level4',
+      mode: 'dim',
+      rain: true,
+      title: 'Level 4 · 走廊分岔',
+      tabTitle: '视线之外',
+      faviconTone: 'office',
+      meta: 'LINE-OF-SIGHT ANOMALY',
+      image: 'assets/l4_corridor_neon.jpg',
+      beamRadius: 240,
+      backTo: 'level4',
+      backLabel: '退回办公大厅',
+      preload: [
+        'assets/the_end_library.jpg',
+        'assets/reveal_the_end_library.jpg',
+        'assets/scare_end_1.jpg',
+        'assets/scare_end_2.jpg',
+        'assets/scare_end_3.jpg',
+      ],
+      hotspots: [
+        { id: 'return_to_l2', x: 20, y: 55, r: 120, label: '左侧灰色维护门', kind: 'move' },
+        { id: 'bait_neon_door', x: 80, y: 55, r: 120, label: '泛光的白色 EXIT 门', kind: 'danger', alignLeft: true },
+      ],
+    },
+
+    the_end: {
+      id: 'the_end',
+      zone: 'the_end',
+      mode: 'vacuum',
+      title: '终末 · The End',
+      tabTitle: '已安全返回前厅',
+      faviconTone: 'end',
+      meta: '声压 -6.2 dB · 异常静谧',
+      image: 'assets/the_end_library.jpg',
+      revealImage: 'assets/reveal_the_end_library.jpg',
+      beamRadius: 215,
+      preload: ['assets/scare_end_1.jpg', 'assets/scare_end_2.jpg', 'assets/scare_end_3.jpg'],
+      hotspots: [
+        { id: 'end_crt_bait', x: 49.5, y: 55, r: 115, label: '中央老式电脑', kind: 'danger' },
+        { id: 'end_aisle_shadow', x: 43.8, y: 49, r: 85, label: '书架深处的静默人影', kind: 'danger' },
+        { id: 'end_escape_door', x: 84.5, y: 49, r: 115, label: '右侧浅木暗门', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    /* ==================== ACT 5: THE HUB ==================== */
+    hub: {
+      id: 'hub',
+      zone: 'hub',
+      mode: 'horror',
+      title: '枢纽 · The Hub',
+      tabTitle: 'THE HUB // 全层级地下中枢',
+      faviconTone: 'hub',
+      meta: 'SUBTERRANEAN NEXUS · ROW 07',
+      image: 'assets/the_hub.jpg',
+      beamRadius: 245,
+      preload: ['assets/hub_door37_macro.jpg', 'assets/level37_poolrooms.jpg'],
+      hotspots: [
+        { id: 'hub_row7_back', x: 19, y: 57, r: 120, label: '第 7 排永久门 (→ Level 1)', kind: 'move' },
+        { id: 'hub_tunnel_deep', x: 50, y: 54, r: 105, label: '无尽地下沥青主道', kind: 'inspect' },
+        { id: 'hub_door37_approach', x: 84, y: 58, r: 125, label: '37 号重型铁门', kind: 'move', alignLeft: true },
+      ],
+    },
+
+    hub_door37: {
+      id: 'hub_door37',
+      zone: 'hub',
+      mode: 'horror',
+      title: '枢纽 · 37 号单向铁门',
+      tabTitle: 'DOOR 037 // SUBLIMITY',
+      faviconTone: 'pool',
+      meta: 'ONE-WAY VAULT · KEY #037',
+      image: 'assets/hub_door37_macro.jpg',
+      beamRadius: 250,
+      backTo: 'hub',
+      backLabel: '退回枢纽大道',
+      preload: ['assets/level37_poolrooms.jpg', 'assets/l37_sanctuary_steps.jpg'],
+      hotspots: [
+        {
+          id: 'unlock_door37',
+          x: 54,
+          y: 39,
+          r: 125,
+          label: '037 号黄铜锁孔',
+          kind: 'noclip',
+          holdMs: 1350,
+        },
+        { id: 'threshold_glow', x: 50, y: 84, r: 125, label: '门底翡翠水波光斑', kind: 'inspect' },
+      ],
+    },
+
+    /* ==================== ACT 6: LEVEL 37 SUBLIMITY (THE POOLROOMS) ==================== */
+    level37: {
+      id: 'level37',
+      zone: 'level37',
+      mode: 'sanctuary',
+      title: 'Level 37 · 崇高',
+      tabTitle: 'Level 37 · 崇高（Class 0 · 无实体）',
+      faviconTone: 'pool',
+      meta: 'CLASS 0 · DEVOID OF ENTITIES · 27.8°C',
+      image: 'assets/level37_poolrooms.jpg',
+      beamRadius: 250,
+      preload: ['assets/l37_sanctuary_steps.jpg'],
+      hotspots: [
+        { id: 'sky_0', x: 21, y: 15, r: 115, label: '左天窗 · 调谐共振', kind: 'inspect' },
+        { id: 'sky_1', x: 50, y: 14, r: 115, label: '中天窗 · 调谐共振', kind: 'inspect' },
+        { id: 'sky_2', x: 78.5, y: 15, r: 115, label: '右天窗 · 调谐共振', kind: 'inspect', alignLeft: true },
+        { id: 'enter_sanctuary_steps', x: 50, y: 56, r: 130, label: '中央白瓷圣殿拱门', kind: 'move' },
+        { id: 'deep_tunnel_l43', x: 83.5, y: 66, r: 115, label: '幽暗弯曲水道 (Level 43)', kind: 'danger', alignLeft: true },
+      ],
+    },
+
+    l37_steps: {
+      id: 'l37_steps',
+      zone: 'level37',
+      mode: 'sanctuary',
+      title: 'Level 37 · 圣光台阶',
+      tabTitle: 'SUBLIMITY // M.E.G. ARCHIVE READY',
+      faviconTone: 'pool',
+      meta: 'CLASS 0 SANCTUARY · FINAL THRESHOLD',
+      image: 'assets/l37_sanctuary_steps.jpg',
+      beamRadius: 270,
+      backTo: 'level37',
+      backLabel: '退回主泳池厅',
+      preload: [],
+      hotspots: [
+        { id: 'finish_true_ending', x: 50, y: 40, r: 165, label: '步入纯粹日光 · 签署档案', kind: 'noclip', holdMs: 900 },
+      ],
+    },
+  };
+
+  /* ==================== LEVEL 4 OMEGA TERMINAL FILES (PURE DEDUCTIVE CLUES) ==================== */
+  const TERMINAL_FILES = [
+    {
+      id: 'omega',
+      name: '01_OMEGA_BRIEF.TXT',
+      body: `M.E.G. BASE OMEGA // LEVEL 4 生存与工程验收简报
+================================================
+生存难度：Class 1（安全、稳定、极少实体）
+本层是后室中 Object 1（杏仁水）储量最丰富的中转枢纽。
+依据最新 Wikidot 规范，标准杏仁水提供可靠水分与 600kcal 营养，
+并非“一键回理智魔药”。终端输入 REFILL 可开启冷水机补给。
+
+[南侧封窗工程验收清单]
+  批次 A：窗格 #01 至 #08 ———— 已彻底涂黑密封 [PASS]
+  批次 B：窗格 #10 至 #12 ———— 已彻底涂黑密封 [PASS]
+  异常项：尚余 1 扇窗格未通过涂黑验收（见 02 号高危日志）。
+
+[视线法则（LINE-OF-SIGHT RULE）]
+在本层走廊中定位真实出口后，切忌将目光移向反方向的诱饵过久；
+一旦背离真实门廊超过数秒，该出口会在视线死角中彻底抹消。`,
+    },
+    {
+      id: 'windows',
+      name: '02_ENTITY_02_ALERT.LOG',
+      body: `最高危警告 // ENTITY 2（窗户 / THE WINDOWS）
+================================================
+大厅正中那扇【唯一未被涂黑、在暴雨中透出温暖金光】的外窗
+已确认为捕食性认知实体 Entity 2——绝不可触碰或点击该窗口！
+
+[安全勘测附注]
+该异常窗格对应的工程编号，已被设为今日 LOCKER-37 动态授权码的【后 2 位】。
+除通过 01 号封窗清单反推外，亦可开启 365nm 紫外光谱在窗框边缘远程核对编号
+（切勿点击窗面）。
+
+另：右侧走廊尽头泛着诡异白光的「EXIT」门并非出口，
+推开将直坠 -6.2 dB 死寂陷阱层级「终末（The End）」。`,
+    },
+    {
+      id: 'hub_doc',
+      name: '03_HUB_ROUTE_CANON.DOC',
+      body: `Wikidot 社区核验 // 「枢纽（THE HUB）」残片 III / III
+================================================
+Level 4 无法直通 Level 37（崇高）。
+携带 Level Key #37 退回 Level 2 → 返程回 Level 1 入口分岔廊，
+方可执行完整的 7 步枢纽进入协议：
+
+  [残片 I/III]  已归档于 Level 0 马尼拉房间案头活页本
+  [残片 II/III] 已用 365nm 紫外荧光涂料标记于 Level 1 中央混凝土柱
+  [残片 III/III] 抵达两扇一模一样的铁门静室后：
+                 先推开【B 门】，在完全相同的房间里再推开【A 门】。
+
+任何一步失误都会触发空间重置，将你抛回仓库大厅。`,
+    },
+    {
+      id: 'locker',
+      name: '04_LOCKER_37.ENC',
+      body: `受限物资 // LEVEL KEY #037 加密保管柜
+================================================
+对应目标：Level 37「崇高 / The Poolrooms」（Class 0 · 无实体）
+使用方式：持黄铜密钥在「枢纽」开启 37 号单向重型铁门。
+
+[动态口令验证协议]
+请在下方命令行手动输入四位授权码：
+
+    UNLOCK <4位数字>
+
+  · 前 2 位：Level 1 中央柱面 365nm 紫外光谱标记的 M.E.G. 勘探区号（SECTOR ??）
+  · 后 2 位：Level 4 南侧唯一未涂黑异常窗格的工程编号（BAY ??）
+
+（输入 REFILL 补满杏仁水，输入 HELP 查看可用指令）`,
+    },
+  ];
+
+  /* ==================== 60-SECOND CRYPTIC M.E.G. RADIO HINTS (NEVER SPOILS ANSWERS) ==================== */
+  const RADIO_HINTS = {
+    frontrooms:
+      '「……滋……04 号展廊的浇筑墙并非实心。把光圈停在透出异样淡黄微光的垂直接缝上，试着持续施力不要中途松开……」',
+    level0:
+      '「……滋……靠双腿走不出非欧迷宫。主厅柱面的炭笔刻痕记着让静室显形的节奏；至于彻底离开 Level 0——注意头顶荧光灯每隔几秒压降变暗、嗡鸣沉下去的那短短两秒……」',
+    manila:
+      '「……滋……马尼拉房间只是暂歇的孤岛，案头记录着切出的物理法则与第一段枢纽步法。读完就回主厅，等灯管电压跌落时挤压右侧暗墙……」',
+    level1:
+      '「……滋……补给箱里的 M.E.G. 手电藏着第二段不可见光谱（按 F 或右键切换 365nm UV），去照一照中央混凝土柱；熄灯时戴紧耳机听脚步从哪侧耳畔逼近，将光束缓缓移向相反一侧保持镇定……」',
+    level2:
+      '「……滋……三根高压管路互相耦合，盲拧会冲破 105 bar 极限。贴近表盘下方的铜牌耦合比例，算出让 A、B、C 三针同时落入 30–40 bar 绿带的组合；卡死可随时拉动下方复位杆……」',
+    level4:
+      '「……滋……保管柜需要四位动态授权码：前两位藏在 Level 1 柱面的紫外标记里，后两位就藏在 01 号封窗清单缺失的那扇窗格编号中。退回走廊时千万别盯着右侧假 EXIT 太久，否则真门会在视线外抹消……」',
+    the_end:
+      '「……滋……声压 -6.2 dB 的死寂里，绝对不要碰中央老式电脑。识破骗局后把光圈挪离机器与人影，在彻底静止里数清右侧书架深处传来的三声轻叩……」',
+    hub:
+      '「……滋……地下中枢的 37 号单向铁门只认 Level 4 保管柜里的黄铜密钥；若尚未取得，左侧第 7 排永久门随时能送你回 Level 1……」',
+    level37:
+      '「……滋……三座几何天窗各有四档音高。边调谐边听三音共振是否还有刺耳拍频，同时观察水面光环何时从破碎抖动的青色虚线凝为完整的金色同心圆……」',
+  };
+
+  /* ==================== WIKIDOT ARCHIVE NOTES ==================== */
+  const ARCHIVE_NOTES = {
+    noclip: {
+      title: '切出现实（No-clipping）',
+      body: '在现实薄弱裂缝处持续挤压穿行会坠入后室 Level 0；而离开 Level 0 的唯一正统方式也是在镇流器电压跌落窗口切出暗墙，恒定抵达 Level 1。',
+    },
+    manila: {
+      title: '马尼拉房间（The Manila Room）',
+      body: 'Level 0 中唯一不受孤立效应影响的素色静室，存放 M.E.G. 切出手册与枢纽残片 I；它本身是安全死胡同，并非出口。',
+    },
+    level1: {
+      title: 'Level 1 · 宜居地带（Class 1）',
+      body: '潮湿混凝土仓库，供电极不稳定；熄灯期间暗处笑魇会沿左右通道巡游，需靠听声辨位与静止屏息躲避。补给箱含杏仁水与 365nm 紫外手电。',
+    },
+    level2: {
+      title: 'Level 2 · 管道噩梦（Class 2）',
+      body: '沿 Level 1 延伸走廊自然过渡进入。密布黑液与互相耦合的高压蒸汽管路，深处超过 43°C 且潜伏暗影实体；泄压后推开未锁维护门直通 Level 4。',
+    },
+    level4: {
+      title: 'Level 4 · 废弃办公室（Class 1）',
+      body: '杏仁水最丰富的中转区。严禁触碰未涂黑的金色窗户（Entity 2 陷阱）；遵循视线法则——对真实出口移开视线过久会导致门廊消失。',
+    },
+    the_end: {
+      title: '终末（The End）· 虚假结局陷阱',
+      body: '声压 -6.2 dB 的死寂图书馆，伪造“安全返回前厅”的假通关页面。绝不可碰中央电脑；识破骗局并静默听取右侧三声轻叩方可脱险。',
+    },
+    hub: {
+      title: '枢纽（The Hub）',
+      body: '地下沥青全层级中枢。仅能从 Level 1 按「折返→左→右→左→右→B→A」精确进入。第 7 排门永久回 Level 1，37 号重门需 Level Key #37 且为单向。',
+    },
+    level37: {
+      title: 'Level 37 · 崇高（Class 0）',
+      body: '纯白瓷砖与翡翠静水圣殿，已确认完全不存在任何实体。Wikidot 社区并无官方保底直回前厅出口；幽暗水道通往 Level 43，深潜通往 Level 130。',
+    },
+  };
+
+  /* ==================== SVG TOPOLOGY MAP NODES ==================== */
+  const MAP_NODES = [
+    { id: 'frontrooms', label: '前厅', sub: 'SOLSTICE', x: 74, y: 155 },
+    { id: 'level0', label: 'Level 0', sub: '教学关卡', x: 186, y: 155 },
+    { id: 'manila', label: '马尼拉房', sub: '安全死胡同', x: 186, y: 64 },
+    { id: 'level1', label: 'Level 1', sub: '宜居地带', x: 316, y: 155 },
+    { id: 'level2', label: 'Level 2', sub: '管道噩梦', x: 454, y: 224 },
+    { id: 'level4', label: 'Level 4', sub: '废弃办公室', x: 590, y: 224 },
+    { id: 'the_end', label: '终末', sub: '假结局陷阱', x: 726, y: 224 },
+    { id: 'hub', label: '枢纽', sub: 'THE HUB', x: 472, y: 78 },
+    { id: 'level37', label: 'Level 37', sub: '崇高 · C0', x: 690, y: 78 },
+  ];
+
+  const MAP_EDGES = [
+    ['frontrooms', 'level0'],
+    ['level0', 'manila'],
+    ['level0', 'level1'],
+    ['level1', 'level2'],
+    ['level1', 'hub'],
+    ['level2', 'level4'],
+    ['level4', 'the_end'],
+    ['hub', 'level37'],
+  ];
+
+  global.BackroomsWorld = {
+    SCARES,
+    SCENES,
+    TERMINAL_FILES,
+    RADIO_HINTS,
+    ARCHIVE_NOTES,
+    MAP_NODES,
+    MAP_EDGES,
+  };
+})(window);
+
+  </script>
+  <script>
+/**
+ * THE BACKROOMS // OPTICAL CINEMA EXPLORATION HORROR ENGINE (V3 HARD-MODE & TGA AUDIO)
+ * Features:
+ * - Dual-Spectrum Optical Cursor (White Light / 365nm UV via Right-Click or F key)
+ * - TGA-Grade Wwise-Style 3D HRTF Spatial Audio + CoreAudio Sampled Scores
+ * - 5 World-Class Cross-Level Puzzles (Zero Hand-Holding Spoilers):
+ *   1. Level 0: Non-Euclidean Manila Phase Resonance + 44Hz Fluorescent Voltage-Dip No-Clip Window
+ *   2. Level 1: 3D HRTF Binaural Smiler Patrol Localization + 365nm UV Forensic Sector Cipher
+ *   3. Level 2: True 3x3 Coupled Hydraulic Pressure Matrix (Target 30–40 bar all three) + Burst Hazard
+ *   4. Level 4: Cross-Level Dynamic Cipher Terminal (4709) + Real Line-of-Sight Vanishing Door
+ *   5. The End: 3-Knock Binaural Acoustic Escape + Level 37: 4-Notch Acoustic & Standing-Wave Phase Lock
+ * - Non-Lethal Psychological Soft Scares (3D circling whispers + micro chromatic jolt)
+ * - 60-Second Unlockable Cryptic M.E.G. Shortwave Radio Hint (inside Topology Map modal)
+ */
+(function (global) {
+  'use strict';
+
+  const { SCARES, SCENES, TERMINAL_FILES, RADIO_HINTS, ARCHIVE_NOTES, MAP_NODES, MAP_EDGES } = global.BackroomsWorld;
+  const Audio = global.BackroomsAudio;
+  const STORAGE_KEY = 'backrooms_cinema_v3_state';
+
+  const L2_INIT = { a: 70, b: 55, c: 80 };
+  const L2_MATRIX = {
+    valve_a: { a: -20, b: -10, c: +5 },
+    valve_b: { a: +5, b: -20, c: -10 },
+    valve_c: { a: -10, b: +5, c: -20 },
+  };
+
+  const SKY_FREQS = [
+    [311.13, 349.23, 369.99, 392.0], // Target idx 1 = F4 (349.23 Hz)
+    [415.3, 466.16, 440.0, 493.88],  // Target idx 2 = A4 (440.00 Hz)
+    [493.88, 554.37, 587.33, 523.25], // Target idx 3 = C5 (523.25 Hz)
+  ];
+  const SKY_TARGETS = [1, 2, 3];
+  const ROMAN_NOTCHES = ['I', 'II', 'III', 'IV'];
+
+  /* ========================================================================
+     1. Persistent Game State
+     ======================================================================== */
+  function freshState() {
+    return {
+      scene: 'entry_atrium',
+      elapsedSec: 0,
+      deaths: 0,
+      scaresTriggered: 0,
+      deathsByZone: {},
+      maliciousTrapsHit: [],
+      visitedZones: ['frontrooms'],
+      visitedScenes: ['entry_atrium'],
+      notesUnlocked: [],
+
+      // Inventory & Dual-Spectrum Optics
+      almondWater: 0,
+      hasFlashlight: false,
+      uvMode: false,
+      hasKey37: false,
+      readManilaManual: false,
+      readHubDoc: false,
+
+      // Level 0 Non-Euclidean State
+      l0BlisterTaps: 0,
+      l0DeadendVisitedAfterTap: false,
+      l0ManilaUnlocked: false,
+      l0RoomNumber: 1,
+
+      // Level 1 UV, Patrols & Hub Ritual
+      l1CrateTaken: false,
+      l1CursedBoxClicks: 0,
+      l1SawUVPillar: false,
+      l1PatrolsSurvived: 0,
+      hubSeq: 0, // 0=doubleback, 1=L, 2=R, 3=L, 4=R, 5=B, 6=A -> HUB
+
+      // Level 2 Coupled Pressure Matrix
+      l2Temp: 37.8,
+      l2Pressures: { a: L2_INIT.a, b: L2_INIT.b, c: L2_INIT.c },
+      l2Solved: false,
+
+      // Level 4 & The End
+      l4SawUVWindow: false,
+      endVisited: false,
+      endDeceptionCleared: false,
+      endSawThrough: false,
+      endKnocksHeard: 0,
+      endDoorOpen: false,
+
+      // Level 37 4-Notch Acoustic Resonance
+      l37Notches: [0, 3, 1],
+      endingReached: null,
+
+      // 60-Second Encrypted Shortwave Radio Hint
+      zoneStuckSec: 0,
+      lastRadioZone: 'frontrooms',
+      radioHintsUsed: 0,
+    };
+  }
+
+  let state = loadState();
+  let active = false;
+  let isTransitioning = false;
+  let isScarePlaying = false;
+  let pendingRespawnScene = null;
+  let activeTermFile = TERMINAL_FILES[0].id;
+
+  // Optical Cursor & Physics State
+  const mouse = { x: global.innerWidth * 0.5, y: global.innerHeight * 0.5, vx: 0, vy: 0, speed: 0, lastMoveAt: 0 };
+  const beam = { x: global.innerWidth * 0.5, y: global.innerHeight * 0.5, r: 210, targetR: 210 };
+  const parallax = { x: 0, y: 0 };
+  let hoveredHotspot = null;
+  let holdRAF = null;
+  let holdTarget = null;
+  let holdOrigin = null;
+  let holdStart = 0;
+  let softLandscape = false;
+
+  // Real-Time Environmental Director States
+  let l0VoltageDip = false;
+  let l0DipCountdown = 5.5;
+  let l0HoldStartedDuringDip = false;
+
+  let l1Blackout = false;
+  let l1BlackoutCountdown = 13;
+  let l1BlackoutElapsed = 0;
+  let l1PatrolSide = -1; // -1 left ear, +1 right ear
+  let l1PatrolStepsFired = 0;
+  let l1PatrolExposeSec = 0;
+  let l1EyeStareSec = 0;
+  let l1FastMoveSec = 0;
+
+  let l2DarkStareSec = 0;
+
+  let l4LookAwaySec = 0;
+  let l4LeftDoorVanished = false;
+
+  let endStillSec = 0;
+  let lastSoftScareAt = 0;
+  let idleInHorrorSec = 0;
+  let subtitleTimer = null;
+  let sceneTickId = null;
+  let sessionTickId = null;
+
+  // Pre-decoded Image Cache (0ms jumpscare frame delivery!)
+  const decodedCache = new Map();
+  const dustParticles = [];
+
+  /* ========================================================================
+     2. DOM Bindings
+     ======================================================================== */
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    body: document.body,
+    appShell: $('app-shell'),
+    favicon: $('dynamic-favicon'),
+    introCurtain: $('intro-curtain'),
+    introFoot: $('intro-foot'),
+    btnEnterLandscape: $('btn-enter-landscape'),
+    btnEnter: $('btn-enter-gallery'),
+    btnResume: $('btn-resume-gallery'),
+
+    stage: $('cinema-stage'),
+    parallax: $('scene-parallax'),
+    imgBase: $('img-base'),
+    litMaskWrap: $('lit-mask-wrap'),
+    imgLit: $('img-lit'),
+    svgReveal: $('svg-reveal-layer'),
+    svgUV: $('svg-uv-layer'),
+    svgAmbient: $('svg-ambient-layer'),
+    hotspotField: $('hotspot-field'),
+    dustCanvas: $('fx-dust-canvas'),
+
+    atmoFlicker: $('atmo-flicker'),
+    atmoHeat: $('atmo-heat'),
+    atmoRain: $('atmo-rain'),
+    atmoPatrolEdge: $('atmo-patrol-edge'),
+
+    cursor: $('optical-cursor'),
+    ocProgress: $('oc-progress'),
+    ocLabel: $('oc-label'),
+
+    edgeDot: $('edge-dot'),
+    edgeTitle: $('edge-title'),
+    edgeMeta: $('edge-meta'),
+    btnOrientToggle: $('btn-orient-toggle'),
+    orientToggleLabel: $('orient-toggle-label'),
+    btnUVToggle: $('btn-uv-toggle'),
+    uvToggleLabel: $('uv-toggle-label'),
+    btnAlmondQuick: $('btn-almond-quick'),
+    almondQuickLabel: $('almond-quick-label'),
+    btnMap: $('btn-map'),
+    btnAudio: $('btn-audio'),
+    svgVolOn: $('svg-vol-on'),
+    svgVolOff: $('svg-vol-off'),
+    btnBack: $('btn-back-step'),
+    backLabel: $('back-step-label'),
+    statusPill: $('edge-status-pill'),
+    statusPillText: $('status-pill-text'),
+
+    subtitleBar: $('subtitle-bar'),
+    subtitleText: $('subtitle-text'),
+
+    scareOverlay: $('scare-overlay'),
+    scareImg: $('scare-img'),
+    scareFlash: $('scare-flash'),
+
+    deathScreen: $('death-screen'),
+    deathTag: $('death-tag'),
+    deathTitle: $('death-title'),
+    deathDesc: $('death-desc'),
+    deathStats: $('death-stats'),
+    btnRespawn: $('btn-respawn'),
+
+    transitionVeil: $('transition-veil'),
+    transitionCode: $('transition-code'),
+
+    modalTerminal: $('modal-terminal'),
+    termFiles: $('term-files'),
+    termView: $('term-view'),
+    termForm: $('term-form'),
+    termInput: $('term-input'),
+
+    modalFakeEnd: $('modal-fake-end'),
+    btnFakeBelieve: $('btn-fake-believe'),
+    btnFakeDoubt: $('btn-fake-doubt'),
+
+    modalMap: $('modal-map'),
+    svgTopologyMap: $('svg-topology-map'),
+    mapInventory: $('map-inventory'),
+    mapNotes: $('map-notes'),
+    radioStatusText: $('radio-status-text'),
+    btnRadioHint: $('btn-radio-hint'),
+    radioBarFill: $('radio-bar-fill'),
+    radioOutput: $('radio-output'),
+    btnResetAll: $('btn-reset-all'),
+
+    modalEnding: $('modal-ending'),
+    endRank: $('end-rank'),
+    endTitle: $('end-title'),
+    endSub: $('end-sub'),
+    endNarrative: $('end-narrative'),
+    endStats: $('end-stats'),
+    svgEndingMap: $('svg-ending-map'),
+    endBadges: $('end-badges'),
+    endTraps: $('end-traps'),
+    btnCopyDossier: $('btn-copy-dossier'),
+    btnStayPool: $('btn-stay-pool'),
+    btnReplayFull: $('btn-replay-full'),
+  };
+
+  /* ========================================================================
+     3. Persistence, Helpers & Pre-Decoding
+     ======================================================================== */
+  function loadState() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return freshState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !SCENES[parsed.scene]) return freshState();
+      const merged = Object.assign(freshState(), parsed);
+      if (!merged.l2Pressures || typeof merged.l2Pressures.a !== 'number') {
+        merged.l2Pressures = { a: L2_INIT.a, b: L2_INIT.b, c: L2_INIT.c };
+      }
+      if (!Array.isArray(merged.l37Notches) || merged.l37Notches.length !== 3) {
+        merged.l37Notches = [0, 3, 1];
+      }
+      return merged;
+    } catch (_) {
+      return freshState();
+    }
+  }
+
+  function saveState() {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function resolveAsset(src) {
+    if (!src) return '';
+    const map = global.__BACKROOMS_ASSET_MAP;
+    return map && map[src] ? map[src] : src;
+  }
+
+  function preloadImage(src) {
+    if (!src || decodedCache.has(src)) return;
+    const img = new Image();
+    img.src = resolveAsset(src);
+    decodedCache.set(src, img);
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  }
+
+  function preloadAllScares() {
+    Object.values(SCARES).forEach((s) => s.frames.forEach(preloadImage));
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function getL37LockedCount() {
+    let c = 0;
+    for (let i = 0; i < 3; i++) {
+      if (state.l37Notches[i] === SKY_TARGETS[i]) c++;
+    }
+    return c;
+  }
+
+  function getL37CurrentFreqs() {
+    return [
+      SKY_FREQS[0][state.l37Notches[0]],
+      SKY_FREQS[1][state.l37Notches[1]],
+      SKY_FREQS[2][state.l37Notches[2]],
+    ];
+  }
+
+  function resetZoneStuck() {
+    state.zoneStuckSec = 0;
+    dom.radioOutput.hidden = true;
+    dom.radioOutput.textContent = '';
+  }
+
+  /* ========================================================================
+     4. Dual-Spectrum UV Optical Mode & Psychological Soft Scares
+     ======================================================================== */
+  function syncUVVisuals() {
+    const allowed = state.hasFlashlight && state.uvMode;
+    dom.body.classList.toggle('is-uv-mode', allowed);
+    const isTouch = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+    if (state.hasFlashlight) {
+      dom.btnUVToggle.hidden = false;
+      dom.uvToggleLabel.textContent = allowed
+        ? isTouch
+          ? '365nm UV · 开'
+          : '365nm UV · 开启 [F]'
+        : isTouch
+        ? '白光 · 切换UV'
+        : '白光 · 切换UV [F]';
+    } else {
+      dom.btnUVToggle.hidden = true;
+    }
+  }
+
+  function toggleUVMode() {
+    if (!state.hasFlashlight) return;
+    state.uvMode = !state.uvMode;
+    syncUVVisuals();
+    Audio.setUVMode(state.uvMode);
+    saveState();
+    showSubtitle(
+      state.uvMode ? '切换至 365nm 紫外光谱：可透视暗处隐蔽荧光勘探标记。' : '切换回标准白光探照光束。',
+      'whisper',
+      2400
+    );
+  }
+
+  function triggerSoftScare(side, whisperMsg, force) {
+    const now = performance.now();
+    if (!force && now - lastSoftScareAt < 24000) return;
+    lastSoftScareAt = now;
+    Audio.playSoftScare(side != null ? side : Math.random() < 0.5 ? -1 : 1);
+    dom.stage.classList.remove('is-soft-scare');
+    void dom.stage.offsetWidth;
+    dom.stage.classList.add('is-soft-scare');
+    setTimeout(() => dom.stage.classList.remove('is-soft-scare'), 210);
+    if (whisperMsg) {
+      showSubtitle(whisperMsg, 'whisper', 4200);
+    }
+  }
+
+  /* ========================================================================
+     5. Fourth-Wall Browser Hijacking (Title, Dynamic SVG Favicon, URL Hash)
+     ======================================================================== */
+  function updateFourthWall(scene) {
+    document.title = scene.tabTitle || scene.title;
+    const colors = {
+      gallery: { bg: '#f3efe6', dot: '#c24a2a' },
+      yellow: { bg: '#1e1b10', dot: '#d9b656' },
+      slate: { bg: '#11161a', dot: '#8fb4c8' },
+      amber: { bg: '#1a110b', dot: '#e07c38' },
+      office: { bg: '#121820', dot: '#66c8b2' },
+      end: { bg: '#eef0f2', dot: '#1c7c61' },
+      hub: { bg: '#0c0f13', dot: '#d4a158' },
+      pool: { bg: '#ebf5f4', dot: '#16857f' },
+      danger: { bg: '#190808', dot: '#e34938' },
+    };
+    const pal = colors[scene.faviconTone] || colors.gallery;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='${pal.bg}'/><circle cx='16' cy='16' r='5' fill='${pal.dot}'/></svg>`;
+    dom.favicon.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    dom.edgeDot.style.background = pal.dot;
+
+    try {
+      const slug = scene.zone === 'frontrooms' ? 'solstice/04' : `meg/${scene.zone}/${scene.id}`;
+      global.history.replaceState(null, '', '#' + slug);
+    } catch (_) {}
+  }
+
+  /* ========================================================================
+     6. Viewport Shell, Software 90deg Landscape Transform & Sub-Pixel Alignment
+     ======================================================================== */
+  function isPortraitViewport() {
+    return global.innerWidth < global.innerHeight;
+  }
+
+  function isSoftLandscapeActive() {
+    return softLandscape && isPortraitViewport();
+  }
+
+  function getStageSize() {
+    if (isSoftLandscapeActive()) {
+      return { w: global.innerHeight, h: global.innerWidth };
+    }
+    return { w: global.innerWidth, h: global.innerHeight };
+  }
+
+  /** Converts screen client coordinates into stage-local coordinates (0.0px error in 90deg mode!) */
+  function screenToStage(clientX, clientY) {
+    if (isSoftLandscapeActive()) {
+      return { x: clientY, y: global.innerWidth - clientX };
+    }
+    return { x: clientX, y: clientY };
+  }
+
+  function syncStageLayout() {
+    const portrait = isPortraitViewport();
+    const rot = isSoftLandscapeActive();
+    const { w, h } = getStageSize();
+
+    document.documentElement.style.setProperty('--stage-w', w + 'px');
+    document.documentElement.style.setProperty('--stage-h', h + 'px');
+
+    dom.body.classList.toggle('is-soft-landscape', rot);
+    // In portrait without 90deg software rotation, automatically use full-frame contain so 100% of hotspots stay clickable!
+    dom.body.classList.toggle('is-fit-contain', portrait && !rot);
+
+    if (dom.btnOrientToggle) {
+      dom.btnOrientToggle.hidden = !portrait;
+      dom.orientToggleLabel.textContent = rot ? '切换竖屏' : '切换横屏';
+    }
+    if (dom.btnEnter) {
+      dom.btnEnter.textContent = portrait ? '竖屏直接进入' : '进入展廊';
+      dom.btnEnter.classList.toggle('intro-btn--ghost', portrait);
+    }
+
+    syncHotspotCoverRect();
+    initDustParticles();
+  }
+
+  function syncHotspotCoverRect() {
+    const W = dom.parallax.offsetWidth;
+    const H = dom.parallax.offsetHeight;
+    if (!W || !H) return;
+    const aspect = 16 / 9;
+    const isContain = dom.body.classList.contains('is-fit-contain');
+    let imgW, imgH, offX, offY;
+    if (isContain ? W / H > aspect : W / H < aspect) {
+      imgH = H;
+      imgW = H * aspect;
+      offY = 0;
+      offX = (W - imgW) / 2;
+    } else {
+      imgW = W;
+      imgH = W / aspect;
+      offX = 0;
+      offY = (H - imgH) / 2;
+    }
+    dom.hotspotField.style.left = offX + 'px';
+    dom.hotspotField.style.top = offY + 'px';
+    dom.hotspotField.style.width = imgW + 'px';
+    dom.hotspotField.style.height = imgH + 'px';
+
+    const par = isContain ? 'xMidYMid meet' : 'xMidYMid slice';
+    dom.svgReveal.setAttribute('preserveAspectRatio', par);
+    dom.svgUV.setAttribute('preserveAspectRatio', par);
+    dom.svgAmbient.setAttribute('preserveAspectRatio', par);
+  }
+
+  /* ========================================================================
+     7. A24 Ephemeral Subtitles & Archive Notes
+     ======================================================================== */
+  function showSubtitle(text, style, durationMs) {
+    if (subtitleTimer) clearTimeout(subtitleTimer);
+    dom.subtitleText.textContent = text;
+    dom.subtitleBar.className = 'subtitle-bar is-visible' + (style ? ' is-' + style : '');
+    subtitleTimer = setTimeout(() => {
+      dom.subtitleBar.classList.remove('is-visible');
+    }, durationMs || 4600);
+  }
+
+  function unlockNote(key) {
+    if (!ARCHIVE_NOTES[key]) return;
+    if (!state.notesUnlocked.includes(key)) {
+      state.notesUnlocked.push(key);
+      saveState();
+    }
+  }
+
+  function updateAlmondButton() {
+    if (state.almondWater > 0) {
+      dom.btnAlmondQuick.hidden = false;
+      dom.almondQuickLabel.textContent = `杏仁水 ×${state.almondWater}`;
+    } else {
+      dom.btnAlmondQuick.hidden = true;
+    }
+  }
+
+  /* ========================================================================
+     8. Volumetric Dust Motes + Optical Rim 60fps Canvas Loop
+     ======================================================================== */
+  function initDustParticles() {
+    const { w, h } = getStageSize();
+    dom.dustCanvas.width = w;
+    dom.dustCanvas.height = h;
+    dustParticles.length = 0;
+    for (let i = 0; i < 64; i++) {
+      dustParticles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -0.08 - Math.random() * 0.25,
+        r: 0.7 + Math.random() * 1.5,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function startOpticalLoop() {
+    const ctx = dom.dustCanvas.getContext('2d');
+    let lastTs = performance.now();
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const { w: stageW, h: stageH } = getStageSize();
+
+      const lerpFactor = 1 - Math.exp(-14 * dt);
+      beam.x += (mouse.x - beam.x) * lerpFactor;
+      beam.y += (mouse.y - beam.y) * lerpFactor;
+
+      const scene = SCENES[state.scene];
+      const radiusScale = Math.max(0.54, Math.min(1, stageW / 860));
+      const baseR = ((scene ? scene.beamRadius : 220) + (state.hasFlashlight && scene.mode !== 'sanctuary' ? 48 : 0)) * radiusScale;
+      const blackoutScale = l1Blackout ? (state.hasFlashlight ? 0.8 : 0.46) : 1;
+      beam.targetR = baseR * blackoutScale + Math.min(24, mouse.speed * 0.35);
+      beam.r += (beam.targetR - beam.r) * (1 - Math.exp(-9 * dt));
+
+      const isContain = dom.body.classList.contains('is-fit-contain');
+      const nx = mouse.x / Math.max(1, stageW) - 0.5;
+      const ny = mouse.y / Math.max(1, stageH) - 0.5;
+      const targetPx = isContain ? 0 : -nx * 24;
+      const targetPy = isContain ? 0 : -ny * 14;
+      parallax.x += (targetPx - parallax.x) * (1 - Math.exp(-5 * dt));
+      parallax.y += (targetPy - parallax.y) * (1 - Math.exp(-5 * dt));
+
+      dom.parallax.style.setProperty('--px', parallax.x.toFixed(2) + 'px');
+      dom.parallax.style.setProperty('--py', parallax.y.toFixed(2) + 'px');
+
+      const bx = beam.x - (dom.parallax.offsetLeft + parallax.x);
+      const by = beam.y - (dom.parallax.offsetTop + parallax.y);
+      dom.litMaskWrap.style.setProperty('--bx', bx.toFixed(1) + 'px');
+      dom.litMaskWrap.style.setProperty('--by', by.toFixed(1) + 'px');
+      dom.litMaskWrap.style.setProperty('--beam-r', beam.r.toFixed(1) + 'px');
+
+      dom.cursor.style.transform = `translate3d(${beam.x.toFixed(1)}px, ${beam.y.toFixed(1)}px, 0)`;
+      dom.cursor.classList.toggle('is-flip-left', beam.x > stageW * 0.72);
+
+      updateHotspotProximity();
+
+      if (state.scene === 'l2_valves') {
+        animatePressureNeedles(now);
+      }
+
+      const w = dom.dustCanvas.width;
+      const h = dom.dustCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (active && !isScarePlaying && !dom.body.classList.contains('has-modal')) {
+        const isSanctuary = scene && scene.mode === 'sanctuary';
+        const isUV = state.hasFlashlight && state.uvMode;
+        const dustColor = isUV
+          ? '184, 154, 255'
+          : state.scene === 'level37' || state.scene === 'l37_steps'
+          ? '185, 250, 244'
+          : state.scene.startsWith('level2') || state.scene.startsWith('l2_')
+          ? '255, 198, 146'
+          : '248, 240, 214';
+
+        if (!isSanctuary || isUV) {
+          const rimGrad = ctx.createRadialGradient(beam.x, beam.y, beam.r * 0.84, beam.x, beam.y, beam.r * 1.04);
+          rimGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          rimGrad.addColorStop(0.55, isUV ? 'rgba(156, 108, 255, 0.14)' : 'rgba(255, 232, 185, 0.055)');
+          rimGrad.addColorStop(0.85, isUV ? 'rgba(110, 230, 255, 0.09)' : 'rgba(130, 198, 225, 0.04)');
+          rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = rimGrad;
+          ctx.beginPath();
+          ctx.arc(beam.x, beam.y, beam.r * 1.04, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < dustParticles.length; i++) {
+          const p = dustParticles[i];
+          p.x += p.vx + Math.sin(now * 0.0007 + p.phase) * 0.14;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = h + 10;
+            p.x = Math.random() * w;
+          }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          const dist = Math.hypot(p.x - beam.x, p.y - beam.y);
+          if (dist < beam.r * 0.96) {
+            const falloff = 1 - dist / (beam.r * 0.96);
+            const alpha = falloff * falloff * (isSanctuary && !isUV ? 0.34 : 0.65);
+            ctx.fillStyle = `rgba(${dustColor}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      mouse.speed *= Math.exp(-10 * dt);
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function updateHotspotProximity() {
+    if (!active || isScarePlaying || dom.body.classList.contains('has-modal')) return;
+    const zones = dom.hotspotField.querySelectorAll('.hs-zone');
+    let closest = null;
+    let closestDist = Infinity;
+
+    zones.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const pt = screenToStage(r.left + r.width / 2, r.top + r.height / 2);
+      const dist = Math.hypot(beam.x - pt.x, beam.y - pt.y);
+      const radius = Math.max(46, (el.offsetWidth || r.width) / 2);
+
+      el.classList.toggle('is-near', dist < radius * 2.1);
+      el.classList.toggle('is-locked', dist < radius);
+
+      if (dist < radius && dist < closestDist) {
+        closestDist = dist;
+        closest = el;
+      }
+    });
+
+    if (closest) {
+      const hsId = closest.dataset.id;
+      const scene = SCENES[state.scene];
+      const hs = scene.hotspots.find((h) => h.id === hsId);
+      hoveredHotspot = hs || null;
+      dom.cursor.classList.add('is-focused');
+      dom.cursor.classList.toggle('is-danger-focus', hs && hs.kind === 'danger');
+      dom.ocLabel.textContent = hs ? getDynamicLabel(scene.id, hs) : '';
+      Audio.setProximityTension(1 - closestDist / 120, hs && hs.kind === 'danger');
+
+      // Passive UV forensics discovery when sweeping beam over UV-marked surfaces!
+      if (state.hasFlashlight && state.uvMode) {
+        if (scene.id === 'level1' && hsId === 'pillar_chalk' && !state.l1SawUVPillar) {
+          state.l1SawUVPillar = true;
+          saveState();
+        } else if (scene.id === 'level4' && hsId === 'golden_window' && !state.l4SawUVWindow) {
+          state.l4SawUVWindow = true;
+          saveState();
+        }
+      }
+    } else {
+      hoveredHotspot = null;
+      dom.cursor.classList.remove('is-focused', 'is-danger-focus');
+      dom.ocLabel.textContent = '';
+      Audio.setProximityTension(0, false);
+    }
+  }
+
+  function getDynamicLabel(sceneId, hs) {
+    if (sceneId === 'level0' && hs.id === 'dark_wall_noclip') {
+      return l0VoltageDip ? '暗墙松动 · 按住切出' : '颜色下陷的暗墙';
+    }
+    if (sceneId === 'l0_deep' && hs.id === 'manila_door') {
+      return state.l0ManilaUnlocked ? '干爽的素色静室门' : '素色门框';
+    }
+    if (sceneId === 'level2' && hs.id === 'l2_to_l4_door') {
+      return state.l2Solved ? '推开维护门 → Level 4' : '高压蒸汽封锁中';
+    }
+    if (sceneId === 'l4_corridor' && hs.id === 'return_to_l2') {
+      return l4LeftDoorVanished ? '门廊已融入墙面消失' : '左侧灰色维护门';
+    }
+    if (sceneId === 'hub_door37' && hs.id === 'unlock_door37') {
+      return state.hasKey37 ? '按住拧开 037 号铁门' : '已锁 · 需 Level Key #37';
+    }
+    if (sceneId === 'the_end' && hs.id === 'end_escape_door') {
+      return state.endDoorOpen ? '门闩已开 · 静默离开' : '紧闭的浅木暗门';
+    }
+    if (sceneId === 'level37' && hs.id.startsWith('sky_')) {
+      const idx = Number(hs.id.split('_')[1]);
+      const notch = state.l37Notches[idx];
+      const locked = notch === SKY_TARGETS[idx];
+      return `天窗 ${idx + 1} · 档位 ${ROMAN_NOTCHES[notch]}${locked ? '（共振锁定）' : ''}`;
+    }
+    if (sceneId === 'level37' && hs.id === 'enter_sanctuary_steps') {
+      const n = getL37LockedCount();
+      return n === 3 ? '步入白瓷圣殿拱门' : `共振未完成 (${n}/3)`;
+    }
+    if (sceneId === 'l1_fork' && hs.id === 'fork_center_doubleback') {
+      return state.hubSeq === 0 ? '直廊穿门并折返' : `已折返 (${state.hubSeq - 1}/4)`;
+    }
+    return hs.label;
+  }
+
+  /* ========================================================================
+     9. Precision Dynamic SVG Architectural & 365nm UV Forensic Layers
+     ======================================================================== */
+  function pressureToDeg(bar) {
+    // 0 bar -> -120 deg, 35 bar -> -50 deg (center of green safe band), 100 bar -> +80 deg, 105+ -> red burst
+    return -120 + (bar / 100) * 200;
+  }
+
+  function renderSceneSVGs(sceneId) {
+    dom.svgReveal.innerHTML = '';
+    dom.svgUV.innerHTML = '';
+    dom.svgAmbient.innerHTML = '';
+
+    // LEVEL 0: Carved charcoal tally ritual revealed ONLY inside optical beam on pillar!
+    if (sceneId === 'level0') {
+      dom.svgReveal.innerHTML = `
+        <g transform="translate(446, 526)" opacity="0.88">
+          <rect x="-78" y="-42" width="156" height="84" rx="3" fill="rgba(16,13,8,0.42)" stroke="rgba(225,204,142,0.22)" stroke-width="1"/>
+          <text x="0" y="-20" text-anchor="middle" fill="#ded0a2" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="2">NON-EUCLIDEAN</text>
+          <text x="0" y="2" text-anchor="middle" fill="#f0e4bd" font-family="Noto Serif SC, serif" font-size="13.5" letter-spacing="1.5">潮壁敲两声</text>
+          <text x="0" y="24" text-anchor="middle" fill="#f0e4bd" font-family="Noto Serif SC, serif" font-size="13.5" letter-spacing="1.5">探暗即退 · 素门现</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 1: White light shows only scraped concrete [365nm] hint; 365nm UV reveals SECTOR 47 & HUB FRAGMENT II!
+    if (sceneId === 'level1') {
+      dom.svgReveal.innerHTML = `
+        <g transform="translate(784, 344)" opacity="0.45">
+          <text x="0" y="0" text-anchor="middle" fill="#a8b4b0" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="3">[ UV · 365nm ]</text>
+        </g>
+      `;
+      dom.svgUV.innerHTML = `
+        <g transform="translate(784, 342)">
+          <rect x="-124" y="-48" width="248" height="96" rx="4" fill="rgba(20, 8, 48, 0.56)" stroke="rgba(176, 134, 255, 0.72)" stroke-width="1.3" stroke-dasharray="5 4"/>
+          <text x="0" y="-22" text-anchor="middle" fill="#b494ff" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="2.8">M.E.G. UV FORENSICS</text>
+          <text x="0" y="5" text-anchor="middle" fill="#7ef7ff" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="500" letter-spacing="3.5">SECTOR 47</text>
+          <text x="0" y="31" text-anchor="middle" fill="#e6d4ff" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="2.4">HUB II/III : L → R → L → R</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 1 CRATES: Faint UV claw warning on cursed cardboard box
+    if (sceneId === 'l1_crates') {
+      dom.svgUV.innerHTML = `
+        <g transform="translate(1105, 445)">
+          <text x="0" y="0" text-anchor="middle" fill="#d98aff" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">DO NOT REACH TWICE</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 1 TWIN DOORS A / B Stencils
+    if (sceneId === 'l1_doors') {
+      dom.svgReveal.innerHTML = `
+        <g font-family="IBM Plex Mono, monospace" font-weight="500" fill="rgba(235, 232, 222, 0.78)">
+          <rect x="582" y="395" width="52" height="52" fill="none" stroke="rgba(235,232,222,0.5)" stroke-width="1.5"/>
+          <text x="608" y="431" text-anchor="middle" font-size="30">A</text>
+          <rect x="966" y="395" width="52" height="52" fill="none" stroke="rgba(235,232,222,0.5)" stroke-width="1.5"/>
+          <text x="992" y="431" text-anchor="middle" font-size="30">B</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 2 VALVES MACRO: True Coupled 3x3 Hydraulic Gauges + Brass Coupling Plaques + Reset Bar
+    if (sceneId === 'l2_valves') {
+      const p = state.l2Pressures;
+      const gauges = [
+        { id: 'needle-a', key: 'a', label: 'A · 冷凝', plaque: 'A -20 | B -10 | C +5', cx: 420, cy: 325, val: p.a },
+        { id: 'needle-b', key: 'b', label: 'B · 主干', plaque: 'A +5 | B -20 | C -10', cx: 800, cy: 325, val: p.b },
+        { id: 'needle-c', key: 'c', label: 'C · 旁路', plaque: 'A -10 | B +5 | C -20', cx: 1180, cy: 325, val: p.c },
+      ];
+
+      const gaugeMarkup = gauges
+        .map((g) => {
+          const inGreen = g.val >= 30 && g.val <= 40;
+          const isDanger = g.val >= 90;
+          const deg = pressureToDeg(g.val);
+          const textCol = inGreen ? '#7ef5ce' : isDanger ? '#ff8b78' : '#f2dbb8';
+          return `
+            <g transform="translate(${g.cx}, ${g.cy})">
+              <!-- Outer dial track (-120° to +100°) -->
+              <path d="M -42.4 24.5 A 49 49 0 1 1 48.3 8.5" fill="none" stroke="rgba(28,22,18,0.52)" stroke-width="4.5"/>
+              <!-- EXACT 30-40 bar Green Safe Band (-60° to -40°) -->
+              <path d="M -42.4 -24.5 A 49 49 0 0 1 -31.5 -37.5" fill="none" stroke="rgba(76,220,172,0.94)" stroke-width="6.5"/>
+              <!-- Overpressure Red Burst Zone (90-110 bar: +60° to +100°) -->
+              <path d="M 42.4 -24.5 A 49 49 0 0 1 48.3 8.5" fill="none" stroke="rgba(226,70,54,0.88)" stroke-width="5.5"/>
+              <!-- Animated Needle -->
+              <g id="${g.id}" transform="rotate(${deg.toFixed(1)})">
+                <line x1="0" y1="10" x2="0" y2="-43" stroke="${inGreen ? '#3ad6a3' : isDanger ? '#ff4f3d' : '#d6533c'}" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
+              <circle cx="0" cy="0" r="6" fill="#231c17" stroke="#b8986c" stroke-width="1.5"/>
+              <!-- Live Bar Telemetry Pill -->
+              <rect x="-46" y="72" width="92" height="24" rx="4" fill="rgba(14,11,9,0.78)" stroke="${inGreen ? 'rgba(110,240,196,0.65)' : 'rgba(220,185,135,0.28)'}" stroke-width="1"/>
+              <text x="0" y="88" text-anchor="middle" fill="${textCol}" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="500">${g.val} BAR</text>
+              <!-- Etched Brass Coupling Plaque -->
+              <rect x="-94" y="104" width="188" height="38" rx="3" fill="rgba(20,15,11,0.76)" stroke="rgba(186,144,92,0.34)" stroke-width="1"/>
+              <text x="0" y="119" text-anchor="middle" fill="#e5cca2" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="1.2">${g.label}</text>
+              <text x="0" y="135" text-anchor="middle" fill="#a89376" font-family="IBM Plex Mono, monospace" font-size="10.5">${g.plaque}</text>
+            </g>`;
+        })
+        .join('');
+
+      dom.svgAmbient.innerHTML = `
+        <g transform="translate(800, 170)">
+          <rect x="-188" y="-18" width="376" height="34" rx="4" fill="rgba(14,11,9,0.78)" stroke="rgba(110,230,190,0.36)" stroke-width="1"/>
+          <text x="0" y="4" text-anchor="middle" fill="#c7f5e5" font-family="IBM Plex Mono, monospace" font-size="12.5" letter-spacing="2">SAFE BAND: 30–40 BAR (A·B·C) · BURST ≥105</text>
+        </g>
+        ${gaugeMarkup}
+        <g transform="translate(800, 774)">
+          <rect x="-92" y="-17" width="184" height="34" rx="17" fill="rgba(18,14,11,0.8)" stroke="rgba(220,174,118,0.45)" stroke-width="1.2"/>
+          <text x="0" y="5" text-anchor="middle" fill="#eed6b4" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="1.8">RESET MANIFOLD (70/55/80)</text>
+        </g>
+      `;
+
+      dom.svgUV.innerHTML = `
+        <g transform="translate(800, 224)">
+          <text x="0" y="0" text-anchor="middle" fill="#a8f7ff" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2.2">UV NOTE // LINEAR COUPLED MATRIX — BALANCE ALL THREE TO 35</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 4: 365nm UV Survey Tag beside Golden Window (corroborates BAY 09 without clicking!)
+    if (sceneId === 'level4') {
+      dom.svgUV.innerHTML = `
+        <g transform="translate(872, 268)">
+          <rect x="-112" y="-26" width="224" height="52" rx="4" fill="rgba(18, 8, 42, 0.62)" stroke="rgba(176, 134, 255, 0.72)" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <text x="0" y="-4" text-anchor="middle" fill="#ff96b2" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2.4">ENTITY 2 // DO NOT TOUCH</text>
+          <text x="0" y="16" text-anchor="middle" fill="#82f7ff" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="500" letter-spacing="3.5">WINDOW BAY 09</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 4 CORRIDOR: Neon EXIT + Real Line-of-Sight Vanished Concrete Seal when looked away too long!
+    if (sceneId === 'l4_corridor') {
+      const vanishMask = l4LeftDoorVanished
+        ? `
+          <g>
+            <rect x="224" y="275" width="195" height="430" rx="2" fill="rgba(54, 58, 62, 0.94)" stroke="rgba(110,116,120,0.35)" stroke-width="1"/>
+            <text x="321" y="492" text-anchor="middle" fill="rgba(175,182,188,0.45)" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="3">SEALED // LOST SIGHT</text>
+          </g>
+        `
+        : '';
+      dom.svgAmbient.innerHTML = `
+        ${vanishMask}
+        <g transform="translate(1272, 286)">
+          <rect x="-52" y="-19" width="104" height="36" rx="3" fill="rgba(10,16,20,0.78)" stroke="rgba(130,245,240,0.82)" stroke-width="1.4"/>
+          <text x="0" y="6" text-anchor="middle" fill="#aefcf8" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="500" letter-spacing="6">EXIT</text>
+        </g>
+      `;
+    }
+
+    // THE END: Crisp Museum Metal "THE END" Sign + UV Right-Ear 3-Knock Cue
+    if (sceneId === 'the_end') {
+      dom.svgAmbient.innerHTML = `
+        <g transform="translate(800, 96)">
+          <rect x="-94" y="-22" width="188" height="44" fill="rgba(246,248,249,0.86)" stroke="rgba(22,26,29,0.28)" stroke-width="1"/>
+          <text x="0" y="7" text-anchor="middle" fill="#161a1d" font-family="Cormorant Garamond, serif" font-size="22" letter-spacing="8">THE END</text>
+        </g>
+      `;
+      dom.svgUV.innerHTML = `
+        <g transform="translate(1348, 358)">
+          <text x="0" y="0" text-anchor="middle" fill="#9cf7ff" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="2.5">STILLNESS · ×3 KNOCKS</text>
+        </g>
+      `;
+    }
+
+    // HUB DOOR 37 MACRO
+    if (sceneId === 'hub_door37') {
+      dom.svgReveal.innerHTML = `
+        <g transform="translate(866, 352)">
+          <circle cx="0" cy="0" r="76" fill="none" stroke="rgba(110,240,226,0.45)" stroke-width="1" stroke-dasharray="3 6"/>
+          <text x="0" y="-88" text-anchor="middle" fill="#a8fff5" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="5">VAULT // 037</text>
+        </g>
+      `;
+    }
+
+    // LEVEL 37 POOLROOMS: Live 4-Notch Acoustic & Standing-Wave Phase Visualizer!
+    if (sceneId === 'level37') {
+      const cols = [336, 800, 1256];
+      const rings = cols
+        .map((cx, idx) => {
+          const notch = state.l37Notches[idx];
+          const locked = notch === SKY_TARGETS[idx];
+          if (locked) {
+            // Perfect serene golden-white concentric standing waves + luminous shaft
+            return `
+              <g transform="translate(${cx}, 765)" opacity="0.82">
+                <ellipse cx="0" cy="0" rx="108" ry="25" fill="none" stroke="#fff6d4" stroke-width="1.8"/>
+                <ellipse cx="0" cy="0" rx="180" ry="42" fill="none" stroke="#c8fff5" stroke-width="1.3"/>
+                <ellipse cx="0" cy="0" rx="284" ry="66" fill="none" stroke="rgba(255,244,196,0.72)" stroke-width="1.1"/>
+              </g>
+              <polygon points="${cx - 72},0 ${cx + 72},0 ${cx + 152},900 ${cx - 152},900" fill="url(#poolBeamGold)" opacity="0.30"/>
+              <text x="${cx}" y="220" text-anchor="middle" fill="#fff7d6" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="2.8" opacity="0.88">${ROMAN_NOTCHES[notch]} · LOCKED</text>
+            `;
+          }
+          // Out-of-phase jagged/offset dashed cyan ripples showing acoustic beating visually!
+          const shift = (notch - SKY_TARGETS[idx]) * 14;
+          return `
+            <g transform="translate(${cx}, 765)" opacity="0.58">
+              <ellipse cx="${shift}" cy="0" rx="96" ry="22" fill="none" stroke="#85d6dd" stroke-width="1.2" stroke-dasharray="10 9"/>
+              <ellipse cx="${-shift * 0.7}" cy="4" rx="164" ry="38" fill="none" stroke="rgba(145,214,225,0.65)" stroke-width="1" stroke-dasharray="5 12"/>
+            </g>
+            <text x="${cx}" y="220" text-anchor="middle" fill="#d8f2f4" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2.4" opacity="0.72">${ROMAN_NOTCHES[notch]} · DETUNED</text>
+          `;
+        })
+        .join('');
+
+      dom.svgAmbient.innerHTML = `
+        <defs>
+          <linearGradient id="poolBeamGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.9"/>
+            <stop offset="60%" stop-color="#aef7ef" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${rings}
+      `;
+    }
+  }
+
+  function animatePressureNeedles(now) {
+    const map = [
+      { id: 'needle-a', val: state.l2Pressures.a, seed: 1.1 },
+      { id: 'needle-b', val: state.l2Pressures.b, seed: 2.7 },
+      { id: 'needle-c', val: state.l2Pressures.c, seed: 4.3 },
+    ];
+    map.forEach((m) => {
+      const el = $(m.id);
+      if (!el) return;
+      const inGreen = m.val >= 30 && m.val <= 40;
+      const baseAngle = pressureToDeg(m.val);
+      const jitter = inGreen
+        ? Math.sin(now * 0.004 + m.seed) * 0.9
+        : Math.sin(now * 0.045 + m.seed) * (m.val >= 85 ? 5.2 : 2.8) + Math.cos(now * 0.09) * 1.6;
+      el.setAttribute('transform', `rotate(${(baseAngle + jitter).toFixed(1)})`);
+    });
+  }
+
+  /* ========================================================================
+     10. Dynamic SVG Backrooms Topology & Death Star Map
+     ======================================================================== */
+  function renderTopologySVG(svgEl) {
+    const lines = MAP_EDGES.map(([aId, bId]) => {
+      const a = MAP_NODES.find((n) => n.id === aId);
+      const b = MAP_NODES.find((n) => n.id === bId);
+      const visited = state.visitedZones.includes(aId) && state.visitedZones.includes(bId);
+      return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${
+        visited ? '#5ecab8' : '#2a333b'
+      }" stroke-width="${visited ? 2 : 1.2}" stroke-dasharray="${visited ? '' : '4 5'}"/>`;
+    }).join('');
+
+    const curZone = SCENES[state.scene].zone;
+    const nodes = MAP_NODES.map((n) => {
+      const visited = state.visitedZones.includes(n.id);
+      const isCur = curZone === n.id;
+      const dCount = state.deathsByZone[n.id] || 0;
+      const fill = isCur ? '#f3d177' : visited ? '#14292b' : '#0f1317';
+      const stroke = isCur ? '#fff4d2' : visited ? '#5ecab8' : '#39434d';
+      return `
+        <g transform="translate(${n.x}, ${n.y})">
+          ${isCur ? '<circle r="20" fill="none" stroke="rgba(243,209,119,0.45)" stroke-width="1.2"/>' : ''}
+          <circle r="13" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+          <text y="29" text-anchor="middle" fill="${visited || isCur ? '#eef2f0' : '#65707a'}" font-family="Noto Sans SC, sans-serif" font-size="11.5">${n.label}</text>
+          <text y="43" text-anchor="middle" fill="#6d7882" font-family="IBM Plex Mono, monospace" font-size="9">${n.sub}</text>
+          ${
+            dCount > 0
+              ? `<g transform="translate(13, -13)">
+                   <circle r="8.5" fill="#b8382c"/>
+                   <text y="3.2" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono, monospace" font-size="9.5">×${dCount}</text>
+                 </g>`
+              : ''
+          }
+        </g>
+      `;
+    }).join('');
+
+    svgEl.innerHTML = lines + nodes;
+  }
+
+  /* ========================================================================
+     11. Scene Loader & Per-Second Horror Director Loop
+     ======================================================================== */
+  function goToScene(sceneId, opts) {
+    const o = opts || {};
+    const target = SCENES[sceneId];
+    if (!target || isTransitioning) return;
+    isTransitioning = true;
+    cancelHold();
+
+    const prevSceneId = state.scene;
+    const prevZone = SCENES[prevSceneId] ? SCENES[prevSceneId].zone : null;
+
+    if (o.noclip) {
+      Audio.playNoClipBreak();
+      dom.transitionVeil.classList.add('is-shear');
+    } else if (!o.silent) {
+      Audio.playStep();
+      dom.transitionVeil.classList.remove('is-shear');
+    }
+
+    dom.transitionCode.textContent = o.code || (o.noclip ? 'NO-CLIP BREACH // SPATIAL SHIFT' : '');
+    dom.transitionVeil.classList.add('is-active');
+
+    setTimeout(() => {
+      state.scene = sceneId;
+      if (!state.visitedZones.includes(target.zone)) state.visitedZones.push(target.zone);
+      if (!state.visitedScenes.includes(sceneId)) state.visitedScenes.push(sceneId);
+
+      // Reset zone stuck timer whenever entering a genuinely different zone
+      if (target.zone !== prevZone) {
+        state.lastRadioZone = target.zone;
+        resetZoneStuck();
+      }
+
+      // Reset per-room volatile states
+      l0VoltageDip = false;
+      l0DipCountdown = 5.5;
+      l0HoldStartedDuringDip = false;
+      dom.body.classList.remove('is-l0-dip');
+
+      l1Blackout = false;
+      l1BlackoutCountdown = 13;
+      l1BlackoutElapsed = 0;
+      l1PatrolStepsFired = 0;
+      l1PatrolExposeSec = 0;
+      l1EyeStareSec = 0;
+      l1FastMoveSec = 0;
+      dom.atmoPatrolEdge.className = 'atmo-patrol-edge';
+
+      l2DarkStareSec = 0;
+
+      l4LookAwaySec = 0;
+      l4LeftDoorVanished = false;
+
+      endStillSec = 0;
+      idleInHorrorSec = 0;
+
+      // Level 0 Non-Euclidean Manila Stabilization Check: returning from deadend after tapping blistered wall twice!
+      if (prevSceneId === 'l0_deadend' && sceneId === 'l0_deep' && state.l0DeadendVisitedAfterTap && !state.l0ManilaUnlocked) {
+        state.l0ManilaUnlocked = true;
+        resetZoneStuck();
+      }
+
+      renderScene();
+      Audio.setLevel(sceneId);
+      if (sceneId === 'level37' || sceneId === 'l37_steps') {
+        Audio.setPoolHarmony(getL37LockedCount());
+      }
+      saveState();
+
+      setTimeout(() => {
+        dom.transitionVeil.classList.remove('is-active', 'is-shear');
+        isTransitioning = false;
+        onSceneArrived(sceneId, prevSceneId);
+      }, o.noclip ? 380 : 220);
+    }, o.noclip ? 620 : 260);
+  }
+
+  function renderScene() {
+    const scene = SCENES[state.scene];
+    dom.body.dataset.mode = l1Blackout ? 'blackout' : scene.mode;
+    dom.body.dataset.level = scene.id;
+
+    dom.imgBase.src = resolveAsset(scene.image);
+    dom.imgLit.src = resolveAsset(scene.revealImage || scene.image);
+    (scene.preload || []).forEach(preloadImage);
+
+    dom.atmoFlicker.classList.toggle('is-on', !!scene.flicker);
+    dom.atmoRain.classList.toggle('is-on', !!scene.rain);
+    dom.atmoHeat.style.opacity =
+      scene.zone === 'level2' && !state.l2Solved ? String(Math.max(0.15, (state.l2Temp - 35) / 15)) : '0';
+
+    dom.edgeTitle.textContent = scene.title;
+    if (scene.id === 'l0_deep') {
+      dom.edgeMeta.textContent = state.l0ManilaUnlocked
+        ? 'PHASE LOCKED · QUIET SHELTER'
+        : `NON-EUCLIDEAN · SECTOR #${String(state.l0RoomNumber).padStart(3, '0')}`;
+    } else {
+      dom.edgeMeta.textContent = scene.meta;
+    }
+
+    updateFourthWall(scene);
+    updateAlmondButton();
+    syncUVVisuals();
+
+    if (scene.backTo) {
+      dom.btnBack.hidden = false;
+      dom.backLabel.textContent = scene.backLabel || '退回上个镜头';
+    } else {
+      dom.btnBack.hidden = true;
+    }
+
+    dom.statusPill.hidden = true;
+    dom.statusPill.classList.remove('is-danger');
+    dom.cursor.classList.remove('is-stillness', 'is-shaking');
+
+    renderSceneSVGs(scene.id);
+    renderHotspots(scene);
+    syncHotspotCoverRect();
+    dom.stage.scrollLeft = 0;
+    dom.stage.scrollTop = 0;
+    startSceneDirector(scene.id);
+  }
+
+  function renderHotspots(scene) {
+    dom.hotspotField.innerHTML = '';
+    scene.hotspots.forEach((hs) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hs-zone' + (hs.kind === 'danger' ? ' is-danger' : '');
+      btn.dataset.id = hs.id;
+      btn.style.left = hs.x + '%';
+      btn.style.top = hs.y + '%';
+      btn.style.width = hs.r * 2 + 'px';
+      btn.style.height = hs.r * 2 + 'px';
+      btn.setAttribute('aria-label', hs.label);
+      btn.innerHTML = '<span class="hs-zone__glint" aria-hidden="true"></span>';
+
+      if (hs.holdMs) {
+        let done = false;
+        const beginHold = (stageX, stageY) => {
+          done = false;
+          holdOrigin = { x: stageX, y: stageY };
+
+          // Pre-check Hub Door 37 key
+          if (scene.id === 'hub_door37' && hs.id === 'unlock_door37' && !state.hasKey37) {
+            Audio.playWarning();
+            showSubtitle('重型铁门纹丝不动。黄铜锁孔上刻着 037——你尚未持有对应密钥。', 'warn', 4600);
+            return;
+          }
+
+          // Level 0 Voltage-Dip No-Clip Physics Check
+          if (scene.id === 'level0' && hs.id === 'dark_wall_noclip') {
+            l0HoldStartedDuringDip = l0VoltageDip;
+            if (!l0HoldStartedDuringDip) {
+              startHold({ id: hs.id, holdMs: 380 }, () => {
+                done = true;
+                Audio.playWarning();
+                triggerSoftScare(1, null, true);
+                showSubtitle('暗墙坚硬如铁板弹回了你的手掌——头顶灯管正处于 60Hz 满载亮态。', 'warn', 4200);
+              });
+              return;
+            }
+          }
+
+          startHold(hs, () => {
+            done = true;
+            onHotspotTrigger(scene.id, hs.id);
+          });
+        };
+
+        const abort = () => {
+          if (!done && holdTarget && holdTarget.id === hs.id) {
+            cancelHold();
+            showSubtitle('力道中断——光学环尚未彻底合拢。', 'whisper', 2600);
+          }
+        };
+
+        // Native touch handlers (immune to QQ WebView PointerEvent cancel/menu quirks!)
+        btn.addEventListener(
+          'touchstart',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            Audio.resumeIfSuspended();
+            const t = e.touches && e.touches[0];
+            const pt = t ? screenToStage(t.clientX, t.clientY) : { x: mouse.x, y: mouse.y };
+            mouse.x = pt.x;
+            mouse.y = pt.y;
+            beam.x = pt.x;
+            beam.y = pt.y;
+            beginHold(pt.x, pt.y);
+          },
+          { passive: false }
+        );
+        btn.addEventListener('touchend', abort);
+        btn.addEventListener('touchcancel', cancelHold);
+
+        // Mouse / pen handlers (skip touch so it never double-fires)
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch' || e.button === 2) return;
+          e.preventDefault();
+          const pt = screenToStage(e.clientX, e.clientY);
+          beginHold(pt.x, pt.y);
+        });
+        btn.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'touch') return;
+          abort();
+        });
+        btn.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'touch') return;
+          if (holdTarget && holdTarget.id === hs.id) cancelHold();
+        });
+        btn.addEventListener('pointercancel', (e) => {
+          if (e.pointerType === 'touch') return;
+          cancelHold();
+        });
+      } else {
+        btn.addEventListener('click', () => onHotspotTrigger(scene.id, hs.id));
+      }
+
+      dom.hotspotField.appendChild(btn);
+    });
+  }
+
+  function onSceneArrived(sceneId, prevSceneId) {
+    // Pure atmospheric immersion — ZERO hand-holding puzzle spoilers!
+    if (sceneId === 'entry') {
+      showSubtitle('混凝土展廊安静得反常，空气里似乎有一缕极淡的潮湿气味。', 'whisper', 4200);
+    } else if (sceneId === 'level0') {
+      unlockNote('noclip');
+      showSubtitle('潮湿发霉的黄色地毯与 60Hz 荧光嗡鸣瞬间封死了听觉。', null, 4600);
+    } else if (sceneId === 'l0_deep' && prevSceneId === 'l0_deadend' && state.l0ManilaUnlocked) {
+      Audio.playDoorUnlock();
+      showSubtitle('退出暗角的刹那，嗡鸣撕开了一道极浅的寂静——右侧素色门框后透出了干爽的灯光。', 'whisper', 5200);
+    } else if (sceneId === 'manila') {
+      unlockNote('manila');
+      showSubtitle('刺耳的 60Hz 嗡鸣骤然被隔绝在外。这里是素净干燥的「马尼拉房间」。', null, 4600);
+    } else if (sceneId === 'level1') {
+      unlockNote('level1');
+      showSubtitle('潮湿阴冷的工业混凝土仓库，头顶吊灯的电流发出极不稳定的噼啪声。', null, 4600);
+    } else if (sceneId === 'level2') {
+      unlockNote('level2');
+      showSubtitle('滚烫的蒸汽与机油味迎面扑来，整条狭长走廊在高压管路的低吼中微微震颤。', null, 4800);
+    } else if (sceneId === 'level4') {
+      unlockNote('level4');
+      showSubtitle('窗外下着连绵不绝的冷雨。绝大多数外窗已被彻底涂黑，唯独正中那扇透着暖金色的微光。', null, 5000);
+    } else if (sceneId === 'the_end') {
+      state.endVisited = true;
+      unlockNote('the_end');
+      saveState();
+      if (!state.endDeceptionCleared) {
+        setTimeout(() => {
+          if (state.scene === 'the_end' && !state.endDeceptionCleared) {
+            openModal(dom.modalFakeEnd);
+          }
+        }, 1050);
+      }
+    } else if (sceneId === 'hub') {
+      unlockNote('hub');
+      showSubtitle('精确的步法将你带入了无尽的地下沥青中枢——「枢纽（The Hub）」。', null, 4800);
+    } else if (sceneId === 'level37') {
+      unlockNote('level37');
+      showSubtitle('37 号单向铁门在身后无声合拢。温润的翡翠浅水没过脚踝——这片纯白穹顶里没有任何实体。', 'whisper', 5200);
+    }
+  }
+
+  /* ========================================================================
+     12. Per-Scene Real-Time Horror & Acoustic Director
+     ======================================================================== */
+  function startSceneDirector(sceneId) {
+    if (sceneTickId) clearInterval(sceneTickId);
+
+    sceneTickId = setInterval(() => {
+      if (!active || isScarePlaying || isTransitioning || dom.body.classList.contains('has-modal')) return;
+
+      // Subtle atmospheric non-lethal soft scare if lingering quietly in horror levels
+      if (sceneId === 'level0' || sceneId === 'l0_deep' || sceneId === 'level1' || sceneId === 'level2') {
+        idleInHorrorSec += 0.25;
+        if (idleInHorrorSec === 24 && !l1Blackout) {
+          triggerSoftScare(Math.random() < 0.5 ? -1 : 1, null);
+        }
+      }
+
+      // 1) LEVEL 0: Periodic 44Hz Fluorescent Voltage Dip Window!
+      if (sceneId === 'level0') {
+        l0DipCountdown -= 0.25;
+        if (l0DipCountdown <= 0) {
+          l0VoltageDip = !l0VoltageDip;
+          l0DipCountdown = l0VoltageDip ? 3.0 : 6.2;
+          Audio.playVoltageDip(l0VoltageDip);
+          dom.body.classList.toggle('is-l0-dip', l0VoltageDip);
+          dom.edgeMeta.textContent = l0VoltageDip ? 'CLASS 1 · 44Hz 电压跌落' : SCENES.level0.meta;
+          dom.statusPill.hidden = !l0VoltageDip;
+          if (l0VoltageDip) {
+            dom.statusPillText.textContent = '荧光镇流器压降 (44Hz)';
+          }
+        }
+      }
+
+      // 2) LEVEL 1: Blackout + 3D HRTF Directional Smiler Patrol Localization!
+      if (sceneId === 'level1') {
+        l1BlackoutCountdown -= 0.25;
+        if (l1BlackoutCountdown <= 0) {
+          l1Blackout = !l1Blackout;
+          l1BlackoutCountdown = l1Blackout ? 9.5 : 15.0;
+          l1BlackoutElapsed = 0;
+          l1PatrolStepsFired = 0;
+          l1PatrolExposeSec = 0;
+          l1FastMoveSec = 0;
+          l1EyeStareSec = 0;
+          if (l1Blackout) {
+            l1PatrolSide = -l1PatrolSide; // Alternate left / right ear across blackouts
+          } else {
+            dom.atmoPatrolEdge.className = 'atmo-patrol-edge';
+          }
+          Audio.playLightsOut(l1Blackout);
+          dom.body.dataset.mode = l1Blackout ? 'blackout' : 'horror';
+          if (l1Blackout) {
+            dom.litMaskWrap.classList.add('is-flicker-out');
+            setTimeout(() => dom.litMaskWrap.classList.remove('is-flicker-out'), 360);
+            showSubtitle('工业照明骤然跳闸——黑暗深处传来湿滑的脚步声。', 'warn', 3800);
+          } else {
+            showSubtitle('工业吊灯重新亮起。', null, 2200);
+          }
+        }
+
+        dom.statusPill.hidden = false;
+        dom.statusPill.classList.toggle('is-danger', l1Blackout);
+        dom.cursor.classList.toggle('is-stillness', l1Blackout && mouse.speed < 4);
+        dom.statusPillText.textContent = l1Blackout
+          ? `断电熄灯 · 听声避魇 (${Math.ceil(l1BlackoutCountdown)}s)`
+          : `供电波动 ${Math.ceil(l1BlackoutCountdown)}s`;
+
+        if (l1Blackout) {
+          l1BlackoutElapsed += 0.25;
+
+          // Timed 3D HRTF advancing wet footsteps from left ear (-1) OR right ear (+1)
+          if (l1PatrolStepsFired === 0 && l1BlackoutElapsed >= 1.25) {
+            l1PatrolStepsFired = 1;
+            Audio.playSpatialFootstep(l1PatrolSide * 4.2, -1.6, 0.56);
+          } else if (l1PatrolStepsFired === 1 && l1BlackoutElapsed >= 2.5) {
+            l1PatrolStepsFired = 2;
+            Audio.playSpatialFootstep(l1PatrolSide * 2.9, -1.3, 0.74);
+            Audio.playSpatialWhisper('whisper_behind', l1PatrolSide * 108, l1PatrolSide * 78, 1.3);
+          } else if (l1PatrolStepsFired === 2 && l1BlackoutElapsed >= 3.75) {
+            l1PatrolStepsFired = 3;
+            Audio.playSpatialFootstep(l1PatrolSide * 1.8, -1.0, 0.9);
+            dom.atmoPatrolEdge.className = 'atmo-patrol-edge ' + (l1PatrolSide < 0 ? 'is-left' : 'is-right');
+          } else if (l1PatrolStepsFired === 3 && l1BlackoutElapsed >= 5.25) {
+            l1PatrolStepsFired = 4;
+            Audio.playSpatialFootstep(l1PatrolSide * 0.95, -0.7, 1.0);
+          } else if (l1PatrolStepsFired === 4 && l1BlackoutElapsed >= 8.5) {
+            l1PatrolStepsFired = 5;
+            dom.atmoPatrolEdge.className = 'atmo-patrol-edge';
+            Audio.playSpatialFootstep(l1PatrolSide * 3.4, 2.2, 0.42);
+            state.l1PatrolsSurvived += 1;
+            saveState();
+            showSubtitle('湿滑的脚步擦过另一侧黑暗，缓缓远去了……', 'whisper', 3200);
+          }
+
+          // Rule A: Sudden panicked mouse jerking alerts Smiler
+          if (mouse.speed > 28) {
+            l1FastMoveSec += 0.25;
+            Audio.playHeartbeat(0.95);
+            dom.cursor.classList.add('is-shaking');
+            if (l1FastMoveSec >= 0.75) {
+              triggerScareAndDeath('smiler', {
+                respawn: 'level1',
+                title: '剧烈晃动的光束引来了笑魇',
+                desc: '你在 Level 1 熄灯期间剧烈甩动光束，直接暴露了位置。断电时请缓慢移动光圈并保持冷静。',
+              });
+              return;
+            }
+          } else {
+            l1FastMoveSec = Math.max(0, l1FastMoveSec - 0.15);
+            dom.cursor.classList.remove('is-shaking');
+          }
+
+          // Rule B: Shining directly at the glowing eyes behind the pillar
+          if (hoveredHotspot && hoveredHotspot.id === 'shadow_eyes_trap') {
+            l1EyeStareSec += 0.25;
+            Audio.playHeartbeat(0.88);
+            if (l1EyeStareSec >= 0.9) {
+              triggerScareAndDeath('smiler', {
+                respawn: 'level1',
+                title: '你不该把光束直照那双白眼',
+                desc: '强光激怒了暗柱后的 Entity 3「笑魇」。',
+              });
+              return;
+            }
+          } else {
+            l1EyeStareSec = 0;
+          }
+
+          // Rule C: True 3D Binaural Directional Avoidance (t = 5.5s..8.25s)
+          if (l1BlackoutElapsed >= 5.5 && l1BlackoutElapsed <= 8.25) {
+            const nx = beam.x / Math.max(1, getStageSize().w);
+            const exposed = l1PatrolSide < 0 ? nx < 0.44 : nx > 0.56;
+            if (exposed) {
+              l1PatrolExposeSec += 0.25;
+              Audio.playHeartbeat(0.96);
+              dom.cursor.classList.add('is-shaking');
+              if (l1PatrolExposeSec >= 1.0) {
+                triggerScareAndDeath('smiler', {
+                  respawn: 'level1',
+                  title: '笑魇从脚步逼近的一侧扑了过来',
+                  desc: `熄灯期间巡游脚步正从${l1PatrolSide < 0 ? '左侧' : '右侧'}贴近，而你的探照光圈仍停留在同一侧。请根据耳机方位（与边缘微暗动静）缓缓将光圈避向相反半屏。`,
+                });
+                return;
+              }
+            } else {
+              l1PatrolExposeSec = Math.max(0, l1PatrolExposeSec - 0.15);
+            }
+          }
+        }
+      }
+
+      // 3) LEVEL 2: Rising Thermal Hazard + Vanishing Point Gaze Terror
+      if (sceneId === 'level2' || sceneId === 'l2_valves') {
+        if (!state.l2Solved) {
+          state.l2Temp = Math.min(50.8, +(state.l2Temp + 0.07).toFixed(2));
+        } else if (state.l2Temp > 26.8) {
+          state.l2Temp = Math.max(26.8, +(state.l2Temp - 0.45).toFixed(2));
+        }
+        dom.atmoHeat.style.opacity = state.l2Solved ? '0' : String(Math.max(0.12, (state.l2Temp - 35) / 14));
+        Audio.setSteamIntensity(state.l2Solved ? 0.08 : 0.45 + Math.max(0, (state.l2Temp - 36) / 16));
+
+        dom.statusPill.hidden = false;
+        dom.statusPill.classList.toggle('is-danger', !state.l2Solved && state.l2Temp >= 43);
+        dom.statusPillText.textContent = state.l2Solved
+          ? `管压平衡 · ${state.l2Temp.toFixed(1)}°C`
+          : `管壁高温 · ${state.l2Temp.toFixed(1)}°C`;
+
+        if (sceneId === 'level2' && hoveredHotspot && hoveredHotspot.id === 'dark_vanishing_gaze') {
+          l2DarkStareSec += 0.25;
+          dom.cursor.classList.add('is-shaking');
+          if (l2DarkStareSec === 0.75) {
+            Audio.playHeartbeat(0.8);
+            showSubtitle('漆黑走廊尽头好像有什么东西抬头看向了你……', 'warn', 2200);
+          }
+          if (l2DarkStareSec >= 2.25) {
+            triggerScareAndDeath('pipe', {
+              respawn: 'level2',
+              title: '走廊深处的暗影冲了出来',
+              desc: '你把光圈在 Level 2 漆黑走廊尽头停留了太久。',
+            });
+            return;
+          }
+        } else {
+          l2DarkStareSec = 0;
+          dom.cursor.classList.remove('is-shaking');
+        }
+      }
+
+      // 4) LEVEL 4 CORRIDOR: Real Wikidot Line-of-Sight Vanishing Door!
+      if (sceneId === 'l4_corridor' && !l4LeftDoorVanished) {
+        const nx = beam.x / Math.max(1, getStageSize().w);
+        if (nx > 0.62 || (hoveredHotspot && hoveredHotspot.id === 'bait_neon_door')) {
+          l4LookAwaySec += 0.25;
+          if (l4LookAwaySec === 1.5) {
+            showSubtitle('左侧维护门的方向好像传来墙灰剥落的轻响……', 'whisper', 2400);
+          }
+          if (l4LookAwaySec >= 3.25) {
+            l4LeftDoorVanished = true;
+            renderSceneSVGs('l4_corridor');
+            triggerSoftScare(-1, '你盯着右侧太久——视线之外，左侧那扇维护门竟彻底融入混凝土墙消失了。', true);
+          }
+        } else {
+          l4LookAwaySec = Math.max(0, l4LookAwaySec - 0.5);
+        }
+      }
+
+      // 5) THE END: 3-Knock 3D Binaural Acoustic Escape Protocol!
+      if (sceneId === 'the_end' && state.endDeceptionCleared && !state.endDoorOpen) {
+        const safeFocus = !hoveredHotspot || (hoveredHotspot.id !== 'end_crt_bait' && hoveredHotspot.id !== 'end_aisle_shadow');
+        const isCalm = mouse.speed < 4.5 && safeFocus;
+        dom.statusPill.hidden = false;
+        dom.cursor.classList.toggle('is-stillness', isCalm);
+
+        if (isCalm) {
+          endStillSec += 0.25;
+          const frac = Math.min(1, endStillSec / 8.0);
+          dom.ocProgress.style.strokeDashoffset = String(226.19 * (1 - frac));
+
+          if (endStillSec >= 3.0 && state.endKnocksHeard < 1) {
+            state.endKnocksHeard = 1;
+            Audio.playSpatialKnock(3.2, -1.0);
+            showSubtitle('寂静中，右侧书架深处传来第一声空洞的木门轻叩……', 'whisper', 2800);
+          } else if (endStillSec >= 5.5 && state.endKnocksHeard < 2) {
+            state.endKnocksHeard = 2;
+            Audio.playSpatialKnock(2.8, -0.9);
+            showSubtitle('第二声轻叩从同一方向响起……', 'whisper', 2800);
+          } else if (endStillSec >= 8.0 && state.endKnocksHeard < 3) {
+            state.endKnocksHeard = 3;
+            state.endDoorOpen = true;
+            dom.ocProgress.style.strokeDashoffset = '226.19';
+            Audio.playSpatialKnock(2.4, -0.8);
+            setTimeout(() => Audio.playDoorUnlock(), 240);
+            showSubtitle('第三声轻叩落下，右侧浅木暗门的黄铜锁舌悄然弹开。', null, 5200);
+            resetZoneStuck();
+            saveState();
+          }
+
+          dom.statusPillText.textContent = state.endDoorOpen
+            ? '右侧浅木暗门已松开'
+            : `-6.2 dB · 静默聆听 (${state.endKnocksHeard}/3 叩声)`;
+        } else {
+          endStillSec = Math.max(0, endStillSec - 0.5);
+          dom.ocProgress.style.strokeDashoffset = String(226.19 * (1 - endStillSec / 8.0));
+          dom.statusPillText.textContent = '-6.2 dB · 死寂';
+        }
+      }
+    }, 250);
+  }
+
+  /* ========================================================================
+     13. Hold-to-No-Clip / Key Turn Physics
+     ======================================================================== */
+  function startHold(hs, onComplete) {
+    cancelHold();
+    holdTarget = hs;
+    holdStart = performance.now();
+    dom.parallax.classList.add('is-noclip-squeeze');
+    Audio.playHeartbeat(0.7);
+
+    const circ = 226.19;
+    function step(now) {
+      const p = Math.min(1, (now - holdStart) / hs.holdMs);
+      dom.ocProgress.style.strokeDashoffset = String(circ * (1 - p));
+      if (p >= 1) {
+        cancelHold();
+        onComplete();
+        return;
+      }
+      holdRAF = requestAnimationFrame(step);
+    }
+    holdRAF = requestAnimationFrame(step);
+  }
+
+  function cancelHold() {
+    if (holdRAF) {
+      cancelAnimationFrame(holdRAF);
+      holdRAF = null;
+    }
+    holdTarget = null;
+    holdOrigin = null;
+    dom.ocProgress.style.strokeDashoffset = '226.19';
+    dom.parallax.classList.remove('is-noclip-squeeze');
+  }
+
+  /* ========================================================================
+     14. Zero-Latency Multi-Frame A24 Jumpscare & Hybrid Death Penalty Engine
+     ======================================================================== */
+  function triggerScareAndDeath(scareId, cfg) {
+    if (isScarePlaying) return;
+    isScarePlaying = true;
+    cancelHold();
+    closeAllModals();
+    dom.atmoPatrolEdge.className = 'atmo-patrol-edge';
+    dom.body.classList.remove('is-l0-dip');
+
+    const scare = SCARES[scareId];
+    const zone = SCENES[state.scene].zone;
+    state.deaths += 1;
+    state.scaresTriggered += 1;
+    state.deathsByZone[zone] = (state.deathsByZone[zone] || 0) + 1;
+    if (cfg.maliciousTag && !state.maliciousTrapsHit.includes(cfg.maliciousTag)) {
+      state.maliciousTrapsHit.push(cfg.maliciousTag);
+    }
+    saveState();
+
+    Audio.playJumpscare(scare.audioVariant);
+    dom.scareOverlay.hidden = false;
+    dom.scareFlash.classList.remove('is-strobe');
+    void dom.scareFlash.offsetWidth;
+    dom.scareFlash.classList.add('is-strobe');
+
+    let idx = 0;
+    function showNextFrame() {
+      if (idx >= scare.frames.length) {
+        dom.scareOverlay.hidden = true;
+        showDeathScreen(scare.entityName, cfg);
+        return;
+      }
+      dom.scareImg.src = resolveAsset(scare.frames[idx]);
+      const dur = scare.durations[idx] || 140;
+      idx += 1;
+      setTimeout(showNextFrame, dur);
+    }
+    requestAnimationFrame(showNextFrame);
+  }
+
+  function showDeathScreen(entityName, cfg) {
+    pendingRespawnScene = cfg.respawn || 'level0';
+    dom.body.classList.add('has-modal');
+    dom.deathTag.textContent = cfg.maliciousTag
+      ? `MALICIOUS TRAP TRIGGERED // ${entityName}`
+      : `SIGNAL LOST // ${entityName}`;
+    dom.deathTitle.textContent = cfg.title || '你死了';
+    dom.deathDesc.textContent = cfg.desc;
+    dom.deathStats.textContent = cfg.maliciousTag
+      ? `累计死亡 ${state.deaths} 次 · 恶意陷阱惩罚：已被强制拖回「${SCENES[pendingRespawnScene].title}」`
+      : `累计死亡 ${state.deaths} 次 · 将退回当前层级起点「${SCENES[pendingRespawnScene].title}」`;
+    dom.btnRespawn.textContent = cfg.maliciousTag ? '从被拖回的层级醒来' : '在当前层起点醒来';
+    dom.deathScreen.hidden = false;
+  }
+
+  /* ========================================================================
+     15. Hotspot Action Router (All 22 Rooms & 5 World-Class Puzzles)
+     ======================================================================== */
+  function onHotspotTrigger(sceneId, hsId) {
+    if (isScarePlaying || isTransitioning) return;
+    idleInHorrorSec = 0;
+
+    // ACT 0: FRONTROOMS
+    if (sceneId === 'entry_atrium') {
+      if (hsId === 'bench') {
+        Audio.playClick();
+        showSubtitle('整块温润的石灰岩长椅，午后的阳光安静得近乎静止。');
+      } else if (hsId === 'to_corridor04') {
+        goToScene('entry', { code: 'GALLERY // CORRIDOR 04' });
+      }
+      return;
+    }
+
+    if (sceneId === 'entry') {
+      if (hsId === 'gallery_end') {
+        Audio.playClick();
+        showSubtitle('尽头的混凝土冰冷坚硬；只有右侧那道垂直接缝在渗出不属于自然光的淡黄微芒。');
+      } else if (hsId === 'wall_seam') {
+        goToScene('level0', { noclip: true, code: 'NO-CLIP // FALLING OUT OF REALITY' });
+      }
+      return;
+    }
+
+    // ACT 1: LEVEL 0 & MANILA ROOM
+    if (sceneId === 'level0') {
+      if (hsId === 'sticky_note') {
+        Audio.playClick();
+        showSubtitle('发黄便利贴的字迹颤抖：「别信直线走廊。只有按柱子上的节奏打断回环，素色静室才会显形。」', null, 5200);
+      } else if (hsId === 'pillar_scratches') {
+        Audio.playClick();
+        showSubtitle('炭笔深深刻进墙纸：「潮壁敲两声，探暗即退，素门现。」——旁边还有无数焦躁的「正」字划痕。', 'whisper', 5200);
+      } else if (hsId === 'hallway_deep') {
+        goToScene('l0_deep', { code: 'LEVEL 0 // NON-EUCLIDEAN DRIFT' });
+      } else if (hsId === 'dark_wall_noclip') {
+        goToScene('level1', { noclip: true, code: '44Hz BREACH // DESCENDING TO LEVEL 1' });
+      }
+      return;
+    }
+
+    if (sceneId === 'l0_deep') {
+      if (hsId === 'left_dark_hall') {
+        if (state.l0BlisterTaps >= 2) {
+          state.l0DeadendVisitedAfterTap = true;
+          saveState();
+        }
+        goToScene('l0_deadend', { code: 'CORRIDOR // LIGHTS FAILED' });
+      } else if (hsId === 'blistered_wall') {
+        state.l0BlisterTaps += 1;
+        Audio.playSpatialKnock(0.15, -1.2);
+        saveState();
+        if (state.l0BlisterTaps === 1) {
+          showSubtitle('受潮起泡的墙纸背后竟传来异常干爽的空腔回响（1/2）。', null, 3800);
+        } else if (state.l0BlisterTaps === 2) {
+          showSubtitle('第二声敲击让远处的 60Hz 嗡鸣短暂停了一拍——左侧暗廊的方向仿佛被拉长了。', 'whisper', 4600);
+        } else {
+          showSubtitle('墙后空腔仍在共鸣，但只靠继续敲墙并没有进一步变化。', null, 3200);
+        }
+      } else if (hsId === 'manila_door') {
+        if (state.l0ManilaUnlocked) {
+          goToScene('manila', { code: 'ANOMALOUS SHELTER // MANILA ROOM' });
+        } else {
+          // Non-Euclidean Spatial Loop!
+          state.l0RoomNumber = ((state.l0RoomNumber * 7 + 5) % 89) + 10;
+          saveState();
+          dom.transitionVeil.classList.add('is-active');
+          dom.transitionCode.textContent = `NON-EUCLIDEAN LOOP // SECTOR #${String(state.l0RoomNumber).padStart(3, '0')}`;
+          Audio.playStep();
+          setTimeout(() => {
+            dom.transitionVeil.classList.remove('is-active');
+            dom.edgeMeta.textContent = `NON-EUCLIDEAN · SECTOR #${String(state.l0RoomNumber).padStart(3, '0')}`;
+            triggerSoftScare(-1, '推开门框，里面仍是同一条发霉的黄墙纸走廊……你的空间相位仍在原地打转。');
+          }, 300);
+        }
+      }
+      return;
+    }
+
+    if (sceneId === 'l0_deadend') {
+      if (hsId === 'puddle_inspect') {
+        Audio.playClick();
+        showSubtitle('浑浊水渍的倒影里，裂开的墙纸后似乎贴着一根极细的黑影。', 'warn', 4200);
+      } else if (hsId === 'torn_slit_trap') {
+        triggerScareAndDeath('lurker', {
+          respawn: 'level0',
+          title: '裂缝里的东西抓住了你',
+          desc: '死胡同里裂开的墙纸后面根本不是出口，而是一处暗影伏击点。',
+        });
+      }
+      return;
+    }
+
+    if (sceneId === 'manila') {
+      if (hsId === 'exit_manila') {
+        goToScene('level0', { code: 'RETURNING // LEVEL 0 LOBBY' });
+      } else if (hsId === 'inspect_desk') {
+        goToScene('manila_desk', { code: 'M.E.G. ARCHIVE // DESK' });
+      }
+      return;
+    }
+
+    if (sceneId === 'manila_desk') {
+      if (hsId === 'read_binder') {
+        Audio.playClick();
+        state.readManilaManual = true;
+        unlockNote('manila');
+        unlockNote('noclip');
+        resetZoneStuck();
+        saveState();
+        showSubtitle(
+          'M.E.G. 手册：「① 马尼拉房是死胡同；主厅右侧暗墙仅在荧光灯周期性压降变暗（44Hz）的窗口内可切出至 Level 1。② 枢纽残片 I/III：从 Level 1 入口廊直走穿门到底后，先原路折返。」',
+          null,
+          7500
+        );
+      } else if (hsId === 'brass_compass') {
+        Audio.playClick();
+        showSubtitle('黄铜罗盘的指针正在毫无规律地缓慢打转——常规方向在这里毫无意义。');
+      }
+      return;
+    }
+
+    // ACT 2: LEVEL 1 HABITABLE ZONE
+    if (sceneId === 'level1') {
+      if (hsId === 'shadow_eyes_trap') {
+        triggerScareAndDeath('smiler', {
+          respawn: 'level1',
+          title: '你惊动了柱后的笑魇',
+          desc: '黑暗中那对反光白点正是 Entity 3「笑魇」。',
+        });
+      } else if (hsId === 'crates_closeup') {
+        if (l1Blackout) {
+          Audio.playWarning();
+          showSubtitle('断电漆黑中摸索补给箱太危险。', 'warn', 2800);
+        } else {
+          goToScene('l1_crates', { code: 'LEVEL 1 // SUPPLY CRATES' });
+        }
+      } else if (hsId === 'pillar_chalk') {
+        Audio.playClick();
+        if (state.hasFlashlight && state.uvMode) {
+          state.l1SawUVPillar = true;
+          saveState();
+          showSubtitle('365nm 紫外光显影出清晰的荧光勘探标记：「SECTOR 47 // HUB II/III : L → R → L → R」。', null, 6000);
+        } else {
+          showSubtitle('混凝土柱面上只有极淡的擦痕与「365nm」字样，普通白光下几乎看不清具体内容。', 'whisper', 4600);
+        }
+      } else if (hsId === 'hub_corridor') {
+        if (l1Blackout) {
+          Audio.playWarning();
+          showSubtitle('熄灯时无法辨认岔路方向。', 'warn', 2600);
+        } else {
+          state.hubSeq = 0;
+          goToScene('l1_fork', { code: 'LEVEL 1 // HUB JUNCTION' });
+        }
+      } else if (hsId === 'to_l1_l2') {
+        if (l1Blackout) {
+          triggerScareAndDeath('smiler', {
+            respawn: 'level1',
+            title: '你在停电时闯进了黑暗走廊',
+            desc: 'Level 1 熄灯期间黑暗深处实体极其活跃，贸然冲向门道等于自投罗网。',
+          });
+        } else {
+          goToScene('l1_to_l2', { code: 'EXTENDED CORRIDOR // LEVEL 1 → 2' });
+        }
+      }
+      return;
+    }
+
+    if (sceneId === 'l1_crates') {
+      if (hsId === 'take_supplies') {
+        if (!state.l1CrateTaken) {
+          state.l1CrateTaken = true;
+          state.almondWater += 2;
+          state.hasFlashlight = true;
+          Audio.playAlmondWater();
+          updateAlmondButton();
+          syncUVVisuals();
+          saveState();
+          showSubtitle('取得 2 瓶 Object 1 杏仁水与 M.E.G. 双光谱手电！按 F 键或鼠标右键可切换 365nm 紫外光谱。', null, 5800);
+        } else {
+          Audio.playClick();
+          showSubtitle('塑料补给箱已经空了。');
+        }
+      } else if (hsId === 'cursed_box') {
+        state.l1CursedBoxClicks += 1;
+        saveState();
+        if (state.l1CursedBoxClicks === 1) {
+          Audio.playWarning();
+          showSubtitle('箱里散落着断蜡笔、一束黑色人发与生锈螺栓——箱底阴影深处仿佛动了一下。', 'warn', 4800);
+        } else {
+          triggerScareAndDeath('lurker', {
+            respawn: 'level1',
+            title: '阴影从补给箱深处猛扑了出来',
+            desc: 'Level 1 的随机补给箱并不总是安全的，对散发不祥气息的杂物箱切忌贪心。',
+          });
+        }
+      }
+      return;
+    }
+
+    // REAL FIRST-PERSON WIKIDOT HUB SEQUENCE (l1_fork & l1_doors)
+    if (sceneId === 'l1_fork') {
+      if (hsId === 'fork_center_doubleback') {
+        if (state.hubSeq === 0) {
+          Audio.playDoorUnlock();
+          state.hubSeq = 1;
+          showSubtitle('你沿主廊直行穿门到底后原路折返——原本平直的墙壁两侧骤然裂出了两道新岔廊。', null, 4500);
+        } else {
+          Audio.playClick();
+          showSubtitle(`当前已折返并记录 ${state.hubSeq - 1}/4 步转向。`);
+        }
+        return;
+      }
+
+      if (state.hubSeq === 0) {
+        Audio.playWarning();
+        showSubtitle('岔廊里空无一物，仿佛缺少某个起始动作。', 'warn', 3600);
+        return;
+      }
+
+      const needLeft = state.hubSeq === 1 || state.hubSeq === 3;
+      const pickedLeft = hsId === 'fork_left';
+      if (pickedLeft === needLeft) {
+        Audio.playStep();
+        state.hubSeq += 1;
+        if (state.hubSeq >= 5) {
+          goToScene('l1_doors', { code: 'DIVERGENCE 4/4 // TWIN DOORS' });
+        } else {
+          dom.transitionVeil.classList.add('is-active');
+          dom.transitionCode.textContent = pickedLeft ? 'TURN LEFT // NEXT DIVERGENCE' : 'TURN RIGHT // NEXT DIVERGENCE';
+          setTimeout(() => {
+            dom.transitionVeil.classList.remove('is-active');
+            showSubtitle(`步法吻合（${state.hubSeq - 1}/4）——前方再度裂出左右分岔。`, null, 2400);
+          }, 260);
+        }
+      } else {
+        Audio.playWarning();
+        state.hubSeq = 0;
+        showSubtitle('方向错了——空间瞬间洗牌，将你抛回了 Level 1 仓库大厅。', 'warn', 4200);
+        goToScene('level1', { code: 'SPATIAL RESET // WRONG TURN' });
+      }
+      return;
+    }
+
+    if (sceneId === 'l1_doors') {
+      if (state.hubSeq === 5 && hsId === 'door_b') {
+        Audio.playDoorUnlock();
+        state.hubSeq = 6;
+        dom.transitionVeil.classList.add('is-active');
+        dom.transitionCode.textContent = 'DOOR B // IDENTICAL CHAMBER';
+        setTimeout(() => {
+          dom.transitionVeil.classList.remove('is-active');
+          showSubtitle('推开 B 门后，眼前竟是一间一模一样的双门静室。', null, 4200);
+        }, 380);
+      } else if (state.hubSeq === 6 && hsId === 'door_a') {
+        Audio.playDoorUnlock();
+        state.hubSeq = 7;
+        goToScene('hub', { code: 'DOOR A VERIFIED // ENTERING THE HUB' });
+      } else {
+        Audio.playWarning();
+        state.hubSeq = 0;
+        showSubtitle('推错了门——空间瞬间将你抛回 Level 1 仓库大厅。', 'warn', 4200);
+        goToScene('level1', { code: 'WRONG DOOR // DISPLACED TO LEVEL 1' });
+      }
+      return;
+    }
+
+    if (sceneId === 'l1_to_l2') {
+      if (hsId === 'pipes_preview') {
+        Audio.playClick();
+        showSubtitle('湿冷的混凝土墙壁开始密集爬满渗出黑色黏液的锈蚀铁管，空气明显升温。');
+      } else if (hsId === 'enter_level2') {
+        goToScene('level2', { code: 'LEVEL 2 // PIPE DREAMS' });
+      }
+      return;
+    }
+
+    // ACT 3: LEVEL 2 PIPE DREAMS
+    if (sceneId === 'level2') {
+      if (hsId === 'valves_closeup') {
+        goToScene('l2_valves', { code: 'MANIFOLD // COUPLED VALVES' });
+      } else if (hsId === 'dark_vanishing_gaze') {
+        goToScene('l2_dark', { code: 'WARNING // EXTREME HEAT ZONE' });
+      } else if (hsId === 'l2_to_l4_door') {
+        if (!state.l2Solved) {
+          Audio.playWarning();
+          showSubtitle('滚烫的高压蒸汽柱死死封住了维护门前的窄道。', 'warn', 3800);
+        } else {
+          Audio.playDoorUnlock();
+          goToScene('level4', { code: 'UNLOCKED DOOR // ENTERING LEVEL 4' });
+        }
+      }
+      return;
+    }
+
+    if (sceneId === 'l2_valves') {
+      handleCoupledValveClick(hsId);
+      return;
+    }
+
+    if (sceneId === 'l2_dark') {
+      if (hsId === 'dark_entity_approach') {
+        triggerScareAndDeath('pipe', {
+          respawn: 'level2',
+          title: '高温死廊里的潜行者扑了上来',
+          desc: '超过 48°C 的管道走廊深处是 Level 2 最致命的区域。',
+        });
+      }
+      return;
+    }
+
+    // ACT 4: LEVEL 4 & THE END
+    if (sceneId === 'level4') {
+      if (hsId === 'omega_crt') {
+        openTerminal();
+      } else if (hsId === 'golden_window') {
+        triggerScareAndDeath('window', {
+          respawn: 'level1',
+          maliciousTag: '中招 Level 4 金色「窗户」陷阱（被恶意拖回 Level 1）',
+          title: '玻璃爆裂——那不是前厅的阳光',
+          desc: 'Entity 2「窗户」撕碎玻璃抓住了你！在 Level 4，唯一未被涂黑的温暖窗户是致命捕食陷阱。作为惩罚，你被恶意拖回了 Level 1。',
+        });
+      } else if (hsId === 'l4_exit_hall') {
+        goToScene('l4_corridor', { code: 'LEVEL 4 // CORRIDOR FORK' });
+      }
+      return;
+    }
+
+    if (sceneId === 'l4_corridor') {
+      if (hsId === 'return_to_l2') {
+        if (l4LeftDoorVanished) {
+          Audio.playWarning();
+          showSubtitle('这里只剩冰冷粗糙的混凝土墙面——你背离出口太久了，只能先退回办公大厅重新寻找。', 'warn', 4600);
+        } else {
+          goToScene('level2', { code: 'LINE OF SIGHT HELD // LEVEL 2' });
+        }
+      } else if (hsId === 'bait_neon_door') {
+        goToScene('the_end', { code: 'EXIT SIGN // CONNECTION REDIRECT...' });
+      }
+      return;
+    }
+
+    if (sceneId === 'the_end') {
+      if (hsId === 'end_crt_bait') {
+        triggerScareAndDeath('the_end', {
+          respawn: 'level0',
+          maliciousTag: '手贱操作「终末」老式电脑（被恶意流放回 Level 0）',
+          title: '你触碰了不该碰的终端',
+          desc: '绝对不可操作「终末（The End）」中央那台老式电脑！失控的伪现实瞬间崩塌，将你恶意流放回了 Level 0。',
+        });
+      } else if (hsId === 'end_aisle_shadow') {
+        triggerScareAndDeath('the_end', {
+          respawn: 'level1',
+          maliciousTag: '在「终末」书架间惊动异常人影',
+          title: '书架深处的静默人影动了',
+          desc: '在 -6.2 dB 的死寂图书馆里，切忌招惹书架深处的静默异变身影。',
+        });
+      } else if (hsId === 'end_escape_door') {
+        if (state.endDoorOpen) {
+          Audio.playDoorUnlock();
+          goToScene('level1', { code: 'ESCAPED FALSE ENDING // LEVEL 1' });
+        } else {
+          Audio.playClick();
+          showSubtitle('浅木暗门目前纹丝不动。整座大厅死寂得能听见自己的心跳。', 'whisper', 3800);
+        }
+      }
+      return;
+    }
+
+    // ACT 5: THE HUB
+    if (sceneId === 'hub') {
+      if (hsId === 'hub_row7_back') {
+        goToScene('level1', { code: 'ROW 07 PERMANENT DOOR // LEVEL 1' });
+      } else if (hsId === 'hub_tunnel_deep') {
+        Audio.playClick();
+        showSubtitle('笔直无尽的地下沥青大道通向无数未知层级。右侧门缝下正渗出翡翠色的水波微光。');
+      } else if (hsId === 'hub_door37_approach') {
+        goToScene('hub_door37', { code: 'THE HUB // VAULT DOOR 037' });
+      }
+      return;
+    }
+
+    if (sceneId === 'hub_door37') {
+      if (hsId === 'threshold_glow') {
+        Audio.playClick();
+        showSubtitle('门缝下漏出的不是冷荧光，而是清澈温润的日光与水波折射光斑。');
+      } else if (hsId === 'unlock_door37') {
+        Audio.playDoorUnlock();
+        goToScene('level37', { noclip: false, code: 'KEY #037 ACCEPTED // ONE-WAY TO SUBLIMITY' });
+      }
+      return;
+    }
+
+    // ACT 6: LEVEL 37 SUBLIMITY (4-Notch True Acoustic & Standing-Wave Phase Lock!)
+    if (sceneId === 'level37') {
+      if (hsId.startsWith('sky_')) {
+        const idx = Number(hsId.split('_')[1]);
+        state.l37Notches[idx] = (state.l37Notches[idx] + 1) % 4;
+        const lockedCount = getL37LockedCount();
+        const curFreqs = getL37CurrentFreqs();
+
+        Audio.playSkylightHarmony(curFreqs, lockedCount === 3);
+        Audio.setPoolHarmony(lockedCount);
+        renderSceneSVGs('level37');
+        saveState();
+
+        if (lockedCount === 3) {
+          resetZoneStuck();
+          showSubtitle('刺耳拍频骤然消融——三座天窗在水面凝出完美的金色同心驻波，圣殿唱诗在白瓷穹顶下回荡！', null, 6000);
+        } else if (state.l37Notches[idx] === SKY_TARGETS[idx]) {
+          showSubtitle(`第 ${idx + 1} 座天窗切换至档位 ${ROMAN_NOTCHES[state.l37Notches[idx]]}——这一道水面波纹彻底归于平静金色。`, null, 3600);
+        } else {
+          showSubtitle(`第 ${idx + 1} 座天窗切换至档位 ${ROMAN_NOTCHES[state.l37Notches[idx]]}，水面干涉波纹仍在轻微错频抖动。`, 'whisper', 2800);
+        }
+      } else if (hsId === 'enter_sanctuary_steps') {
+        if (getL37LockedCount() === 3) {
+          goToScene('l37_steps', { code: 'SUBLIMITY // ASCENDING SANCTUARY' });
+        } else {
+          Audio.playClick();
+          showSubtitle('三座天窗的水面声光波纹尚未达成完全和谐共振。', 'whisper', 3400);
+        }
+      } else if (hsId === 'deep_tunnel_l43') {
+        Audio.playChime(220);
+        openEndingDossier('deep43');
+      }
+      return;
+    }
+
+    if (sceneId === 'l37_steps' && hsId === 'finish_true_ending') {
+      Audio.playChime(523.25);
+      openEndingDossier('sublimity');
+    }
+  }
+
+  /* ========================================================================
+     16. Level 2 True 3x3 Coupled Hydraulic Pressure Matrix Engine
+     ======================================================================== */
+  function handleCoupledValveClick(hsId) {
+    if (hsId === 'valve_reset') {
+      if (state.l2Solved) {
+        Audio.playClick();
+        showSubtitle('管压已锁定在绿色平衡带，无需复位。');
+        return;
+      }
+      Audio.playDoorUnlock();
+      state.l2Pressures = { a: L2_INIT.a, b: L2_INIT.b, c: L2_INIT.c };
+      renderSceneSVGs('l2_valves');
+      saveState();
+      showSubtitle('拉动复位拉杆，三路管压重置为初始读数（70 / 55 / 80 bar）。', null, 3400);
+      return;
+    }
+
+    if (state.l2Solved) {
+      Audio.playClick();
+      showSubtitle('三组压力表指针已全部锁定在 30–40 bar 绿区，可以退回走廊推开 Level 4 维护门。');
+      return;
+    }
+
+    const delta = L2_MATRIX[hsId];
+    if (!delta) return;
+
+    Audio.playValveTurn();
+    const p = state.l2Pressures;
+    p.a = Math.max(5, p.a + delta.a);
+    p.b = Math.max(5, p.b + delta.b);
+    p.c = Math.max(5, p.c + delta.c);
+
+    // Check catastrophic overpressure burst (>= 105 bar)
+    if (p.a >= 105 || p.b >= 105 || p.c >= 105) {
+      state.l2Pressures = { a: L2_INIT.a, b: L2_INIT.b, c: L2_INIT.c };
+      saveState();
+      triggerScareAndDeath('pipe', {
+        respawn: 'level2',
+        title: '管压冲破 105 bar 极限——爆管引来了潜行者',
+        desc: '耦合管路失衡导致蒸汽管道瞬间炸裂，滚烫黑液与暗影潜行者同时吞没了走廊。请依据铜牌比例小心配平三路压力（超压前可随时拉动下方复位杆）。',
+      });
+      return;
+    }
+
+    // Check simultaneous green safe band (30..40 bar for A, B, and C!)
+    if (p.a >= 30 && p.a <= 40 && p.b >= 30 && p.b <= 40 && p.c >= 30 && p.c <= 40) {
+      state.l2Solved = true;
+      state.l2Temp = 26.8;
+      resetZoneStuck();
+      Audio.playDoorUnlock();
+      showSubtitle(`三路管压同步落入绿区（${p.a} / ${p.b} / ${p.c} bar）！门前的滚烫蒸汽彻底散去。`, null, 5800);
+    } else {
+      const greenCount = [p.a, p.b, p.c].filter((v) => v >= 30 && v <= 40).length;
+      showSubtitle(`当前耦合管压：A ${p.a} · B ${p.b} · C ${p.c} bar（${greenCount}/3 进入 30–40 绿带）`, null, 3200);
+    }
+
+    renderSceneSVGs('l2_valves');
+    saveState();
+  }
+
+  /* ========================================================================
+     17. Diegetic Modals (Omega Cipher Terminal, Fake-End, Map + 60s Radio, Finale)
+     ======================================================================== */
+  function openModal(el) {
+    dom.body.classList.add('has-modal');
+    el.hidden = false;
+  }
+
+  function closeAllModals() {
+    [dom.modalTerminal, dom.modalFakeEnd, dom.modalMap, dom.modalEnding, dom.deathScreen].forEach((m) => {
+      m.hidden = true;
+    });
+    if (active) dom.body.classList.remove('has-modal');
+  }
+
+  function openTerminal() {
+    Audio.playTerminalKey();
+    renderTermFiles();
+    renderTermBody(activeTermFile);
+    openModal(dom.modalTerminal);
+    setTimeout(() => dom.termInput.focus(), 60);
+  }
+
+  function renderTermFiles() {
+    dom.termFiles.innerHTML = '';
+    TERMINAL_FILES.forEach((f) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'term-tab' + (f.id === activeTermFile ? ' is-active' : '');
+      b.textContent = f.name;
+      b.addEventListener('click', () => {
+        Audio.playTerminalKey();
+        activeTermFile = f.id;
+        renderTermFiles();
+        renderTermBody(f.id);
+      });
+      dom.termFiles.appendChild(b);
+    });
+  }
+
+  function renderTermBody(fileId) {
+    const f = TERMINAL_FILES.find((x) => x.id === fileId) || TERMINAL_FILES[0];
+    dom.termView.textContent = f.body;
+    if (fileId === 'hub_doc' && !state.readHubDoc) {
+      state.readHubDoc = true;
+      unlockNote('hub');
+      saveState();
+    }
+    if (fileId === 'locker' && state.hasKey37) {
+      const wrap = document.createElement('div');
+      wrap.style.marginTop = '16px';
+      wrap.innerHTML =
+        '<span style="color:#8cf5d4;font-family:var(--font-mono);font-size:12px;">[状态：LOCKER-37 已解锁 · Level Key #37 已在随身物品中]</span>';
+      dom.termView.appendChild(wrap);
+    }
+  }
+
+  function runTerminalCmd(raw) {
+    const cmd = raw.trim().toUpperCase().replace(/\s+/g, ' ');
+    Audio.playTerminalKey();
+    if (!cmd) return;
+
+    const validCipher =
+      cmd === 'UNLOCK 4709' ||
+      cmd === '4709' ||
+      cmd === 'UNLOCK LOCKER-37 4709' ||
+      cmd === 'UNLOCK LOCKER37 4709' ||
+      cmd === 'UNLOCK 37 4709';
+
+    if (validCipher) {
+      if (!state.hasKey37) {
+        state.hasKey37 = true;
+        resetZoneStuck();
+        Audio.playDoorUnlock();
+        dom.termView.textContent +=
+          '\n\n> [OMEGA // AUTH 4709 ACCEPTED] 电磁保管柜已弹开！取得黄铜编号密钥【Level Key #37】。\n> 提示：保持对真实出口的视线锁定，带密钥退回 Level 2 → Level 1，拼齐全部三段枢纽残片进入地下中枢。';
+        showSubtitle('动态授权码 4709 验证通过！已取得【Level Key #37】。', null, 5200);
+        saveState();
+      } else {
+        dom.termView.textContent += '\n\n> [OMEGA] Level Key #37 已在你随身携带物中。';
+      }
+    } else if (cmd.startsWith('UNLOCK')) {
+      Audio.playWarning();
+      dom.termView.textContent +=
+        '\n\n> [ACCESS DENIED] 动态口令无效。格式：UNLOCK <4位数字>（前 2 位来自 Level 1 柱面 365nm 紫外区号，后 2 位来自 Level 4 唯一未涂黑异常窗格编号）。';
+    } else if (cmd === 'REFILL') {
+      state.almondWater = Math.max(state.almondWater, 3);
+      Audio.playAlmondWater();
+      updateAlmondButton();
+      saveState();
+      dom.termView.textContent += '\n\n> [OMEGA] 办公区杏仁水冷水机已开启，你的 Object 1 杏仁水已补满至 3 瓶。';
+    } else if (cmd === 'HELP') {
+      dom.termView.textContent +=
+        '\n\n> 可用终端指令：\n  UNLOCK <4位授权码> — 验证动态加密口令并开启 LOCKER-37\n  REFILL            — 补满 Object 1 杏仁水';
+    } else {
+      dom.termView.textContent += `\n\n> [ERR] 未知指令 "${cmd}"。请输入 HELP 查看可用指令。`;
+    }
+    dom.termView.scrollTop = dom.termView.scrollHeight;
+  }
+
+  function updateRadioUI() {
+    const stuck = Math.min(60, state.zoneStuckSec);
+    const remain = Math.max(0, 60 - state.zoneStuckSec);
+    dom.radioBarFill.style.width = `${(stuck / 60) * 100}%`;
+
+    if (remain > 0) {
+      dom.btnRadioHint.disabled = true;
+      dom.btnRadioHint.textContent = `捕获中 (${remain}s)`;
+      dom.radioStatusText.textContent = `同一区域停滞满 60 秒后解锁隐晦短波思路（剩余 ${remain} 秒）`;
+    } else {
+      dom.btnRadioHint.disabled = false;
+      dom.btnRadioHint.textContent = '接收隐晦短波思路';
+      dom.radioStatusText.textContent = '已捕获微弱的 M.E.G. 加密频段（绝不直接剧透答案）';
+    }
+  }
+
+  function openMapModal() {
+    Audio.playClick();
+    renderTopologySVG(dom.svgTopologyMap);
+    updateRadioUI();
+
+    const pills = [];
+    if (state.almondWater > 0) pills.push({ t: 'Object 1 · 杏仁水', v: `×${state.almondWater}` });
+    if (state.hasFlashlight) pills.push({ t: 'M.E.G. 双光谱手电', v: state.uvMode ? '365nm UV' : '白光/UV [F]' });
+    if (state.readManilaManual) pills.push({ t: '枢纽残片 I/III', v: '直走穿门折返' });
+    if (state.l1SawUVPillar) pills.push({ t: 'Level 1 紫外记录', v: 'SECTOR 47 · LRLR' });
+    if (state.readHubDoc) pills.push({ t: '枢纽残片 III/III', v: '双门先 B 后 A' });
+    if (state.l4SawUVWindow) pills.push({ t: 'Level 4 紫外记录', v: 'BAY 09' });
+    if (state.hasKey37) pills.push({ t: 'Level Key #37', v: '黄铜密钥' });
+
+    dom.mapInventory.innerHTML = pills.length
+      ? pills.map((p) => `<span class="inv-pill">${p.t}<span class="inv-pill__tag">${p.v}</span></span>`).join('')
+      : '<span class="inv-pill">暂未拾取任何随身物品或线索碎片</span>';
+
+    dom.mapNotes.innerHTML = state.notesUnlocked.length
+      ? state.notesUnlocked
+          .map((k) => {
+            const n = ARCHIVE_NOTES[k];
+            return `<article class="note-card"><h3>${n.title}</h3><p>${n.body}</p></article>`;
+          })
+          .join('')
+      : '<article class="note-card"><h3>尚无后室记录</h3><p>切出前厅进入后室后，每条符合社区规范的层级档案都会自动收录于此。</p></article>';
+
+    openModal(dom.modalMap);
+  }
+
+  function openEndingDossier(type) {
+    state.endingReached = type;
+    saveState();
+
+    const badges = [];
+    if (state.readManilaManual) badges.push('非欧相位解读者');
+    if (state.l1SawUVPillar) badges.push('365nm 紫外破译者');
+    if (state.l1PatrolsSurvived > 0) badges.push('听声辨位避魇者');
+    if (state.l2Solved) badges.push('压差矩阵解算师');
+    if (state.endSawThrough) badges.push('一眼识破「终末」骗局');
+    if (state.radioHintsUsed === 0) badges.push('零短波提示纯自解通关');
+    if (state.deaths === 0) badges.push('零死无伤神级胆量');
+    else if (state.deaths >= 3) badges.push('受惊体质认证（节目效果拉满）');
+
+    const rank =
+      type === 'sublimity' && state.deaths === 0 && state.radioHintsUsed === 0
+        ? 'RANK S+'
+        : type === 'sublimity' && state.deaths <= 2
+        ? 'RANK S'
+        : state.deaths <= 4
+        ? 'RANK A'
+        : 'RANK B';
+
+    dom.endRank.textContent = rank;
+    if (type === 'sublimity') {
+      dom.endTitle.textContent = '真结局 · 抵达崇高圣殿（Level 37）';
+      dom.endSub.textContent = 'SURVIVAL DIFFICULTY CLASS 0 — DEVOID OF ENTITIES';
+      dom.endNarrative.textContent =
+        '你凭借双光谱探照视野与双耳空间听觉，破解了 Level 0 的非欧回环与 44Hz 电压跌落窗口、在 Level 1 黑暗中听声避魇并提取紫外密文、算平了 Level 2 三联耦合高压矩阵、破译了 Level 4 跨层动态口令 4709 并守住视线法则，最终经地下枢纽步入纯白瓷砖与翡翠静水的 Class 0 圣殿——Level 37（崇高）。';
+    } else {
+      dom.endTitle.textContent = '隐藏结局 · 潜入深水暗道（Level 43）';
+      dom.endSub.textContent = 'WIKIDOT CANONICAL DEEP EXIT — BEYOND SUBLIMITY';
+      dom.endNarrative.textContent =
+        '你没有选择停留在 Class 0 泳池圣殿的温柔日光里，而是涉水步入了 Level 37 右侧封闭幽暗的弯曲隧道。依据 Wikidot 正统档案，这条暗道通往 Level 43（而深潜池底则可能浮出于 Level 130）——你的后室深潜才刚刚开始。';
+    }
+
+    dom.endStats.innerHTML = `
+      <div class="f-stat"><span>总耗时</span><strong>${formatTime(state.elapsedSec)}</strong></div>
+      <div class="f-stat ${state.deaths > 0 ? 'f-stat--danger' : ''}"><span>死亡次数</span><strong>${state.deaths} 次</strong></div>
+      <div class="f-stat ${state.scaresTriggered > 0 ? 'f-stat--danger' : ''}"><span>被吓次数</span><strong>${state.scaresTriggered} 次</strong></div>
+      <div class="f-stat"><span>短波提示</span><strong>${state.radioHintsUsed} 次</strong></div>
+    `;
+
+    renderTopologySVG(dom.svgEndingMap);
+
+    dom.endBadges.innerHTML = badges.length
+      ? badges.map((b) => `<span class="f-badge">${b}</span>`).join('')
+      : '<span class="f-badge">后室幸存勘探员</span>';
+
+    dom.endTraps.textContent = state.maliciousTrapsHit.length
+      ? `【本次中招的社区恶意陷阱】${state.maliciousTrapsHit.join('；')}。（Wikidot 注：正统后室无稳定保底直回前厅出口，抵达 Level 37 即最高安稳归宿。）`
+      : '【零恶意陷阱中招】你识破并避开了所有社区致命诱饵！（Wikidot 注：正统后室无稳定保底直回前厅出口，抵达 Level 37 即最高安稳归宿。）';
+
+    openModal(dom.modalEnding);
+  }
+
+  /* ========================================================================
+     18. Global Events & Boot
+     ======================================================================== */
+  function bindEvents() {
+    const handleViewportChange = () => {
+      if (!isPortraitViewport() && softLandscape) {
+        softLandscape = false;
+      }
+      syncStageLayout();
+    };
+    global.addEventListener('resize', handleViewportChange);
+    global.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 220));
+
+    const bindTap = (el, fn) => {
+      if (!el) return;
+      let lastFire = 0;
+      const fire = (e) => {
+        const now = Date.now();
+        if (now - lastFire < 380) return;
+        lastFire = now;
+        try {
+          fn(e);
+        } catch (err) {
+          if (dom.introFoot) dom.introFoot.textContent = '[ERR] ' + (err && err.message ? err.message : String(err));
+        }
+      };
+      el.addEventListener(
+        'touchend',
+        (e) => {
+          e.preventDefault();
+          fire(e);
+        },
+        { passive: false }
+      );
+      el.addEventListener('click', fire);
+    };
+
+    bindTap(dom.btnOrientToggle, () => {
+      softLandscape = !softLandscape;
+      syncStageLayout();
+      const { w, h } = getStageSize();
+      mouse.x = w * 0.5;
+      mouse.y = h * 0.5;
+      beam.x = w * 0.5;
+      beam.y = h * 0.5;
+      Audio.playClick(softLandscape ? 660 : 480);
+    });
+
+    const onMove = (stageX, stageY, teleport) => {
+      if (teleport) {
+        mouse.vx = 0;
+        mouse.vy = 0;
+        mouse.speed = 0;
+      } else {
+        const dx = stageX - mouse.x;
+        const dy = stageY - mouse.y;
+        mouse.vx = dx;
+        mouse.vy = dy;
+        mouse.speed = Math.hypot(dx, dy);
+      }
+      mouse.x = stageX;
+      mouse.y = stageY;
+      mouse.lastMoveAt = performance.now();
+    };
+
+    // Mouse / Pen Pointer Events (ignore touch here since native touch events handle mobile QQ cleanly!)
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const pt = screenToStage(e.clientX, e.clientY);
+      onMove(pt.x, pt.y, false);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      Audio.resumeIfSuspended();
+      if (e.pointerType === 'touch') return;
+      const pt = screenToStage(e.clientX, e.clientY);
+      onMove(pt.x, pt.y, false);
+    });
+
+    // Native Mobile Touch Engine (100% compatible with iOS QQ WKWebView & Android QQ X5 WebView!)
+    dom.stage.addEventListener(
+      'touchstart',
+      (e) => {
+        Audio.resumeIfSuspended();
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        const pt = screenToStage(t.clientX, t.clientY);
+        onMove(pt.x, pt.y, true);
+      },
+      { passive: true }
+    );
+    dom.stage.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!active || isScarePlaying || dom.body.classList.contains('has-modal')) return;
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        const pt = screenToStage(t.clientX, t.clientY);
+        onMove(pt.x, pt.y, false);
+        // Forgiving finger jitter tolerance during long-press No-clip (52px radius)
+        if (holdTarget && holdOrigin && Math.hypot(pt.x - holdOrigin.x, pt.y - holdOrigin.y) > 52) {
+          cancelHold();
+          showSubtitle('手指滑离了感应区——请按住不放直至光环合拢。', 'whisper', 2600);
+        }
+      },
+      { passive: false }
+    );
+
+    // Suppress mobile QQ long-press image menu; right-click toggles 365nm UV on desktop!
+    dom.stage.addEventListener('contextmenu', (e) => {
+      if (!active || isScarePlaying || dom.body.classList.contains('has-modal')) return;
+      e.preventDefault();
+      const isTouch = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+      if (!isTouch && state.hasFlashlight) {
+        toggleUVMode();
+      }
+    });
+
+    bindTap(dom.btnUVToggle, toggleUVMode);
+
+    bindTap(dom.btnEnterLandscape, () => {
+      try {
+        Audio.init();
+      } catch (_) {}
+      softLandscape = true;
+      if (state.scene !== 'entry_atrium') {
+        state = freshState();
+        saveState();
+      }
+      syncStageLayout();
+      const { w, h } = getStageSize();
+      mouse.x = w * 0.5;
+      mouse.y = h * 0.5;
+      beam.x = w * 0.5;
+      beam.y = h * 0.5;
+      enterExperience();
+    });
+
+    bindTap(dom.btnEnter, () => {
+      try {
+        Audio.init();
+      } catch (_) {}
+      softLandscape = false;
+      if (state.scene !== 'entry_atrium') {
+        state = freshState();
+        saveState();
+      }
+      syncStageLayout();
+      enterExperience();
+    });
+
+    bindTap(dom.btnResume, () => {
+      try {
+        Audio.init();
+      } catch (_) {}
+      syncStageLayout();
+      enterExperience();
+    });
+
+    bindTap(dom.btnBack, () => {
+      const s = SCENES[state.scene];
+      if (s && s.backTo) goToScene(s.backTo);
+    });
+
+    bindTap(dom.btnAlmondQuick, () => {
+      if (state.almondWater <= 0) return;
+      state.almondWater -= 1;
+      Audio.playAlmondWater();
+      if (state.scene === 'level2' || state.scene === 'l2_valves') {
+        state.l2Temp = Math.max(32.0, +(state.l2Temp - 3.5).toFixed(1));
+      }
+      updateAlmondButton();
+      saveState();
+      showSubtitle('喝下一瓶冰凉的 Object 1 杏仁水，干渴与躁动的心跳平稳了下来。', null, 3600);
+    });
+
+    bindTap(dom.btnMap, openMapModal);
+
+    dom.btnRadioHint.addEventListener('click', () => {
+      if (state.zoneStuckSec < 60) return;
+      const curZone = SCENES[state.scene].zone;
+      const msg = RADIO_HINTS[curZone] || RADIO_HINTS.frontrooms;
+      Audio.playTerminalKey();
+      dom.radioOutput.textContent = msg;
+      dom.radioOutput.hidden = false;
+      state.radioHintsUsed += 1;
+      saveState();
+    });
+
+    dom.btnAudio.addEventListener('click', () => {
+      const muted = Audio.toggleMute();
+      dom.svgVolOn.hidden = muted;
+      dom.svgVolOff.hidden = !muted;
+      if (!muted) Audio.setLevel(state.scene);
+    });
+
+    dom.btnRespawn.addEventListener('click', () => {
+      dom.deathScreen.hidden = true;
+      dom.body.classList.remove('has-modal');
+      isScarePlaying = false;
+      const dest = pendingRespawnScene || 'level0';
+      pendingRespawnScene = null;
+      state.hubSeq = 0;
+      l1Blackout = false;
+      goToScene(dest, { code: 'RECOVERING SIGNAL...' });
+    });
+
+    dom.termForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runTerminalCmd(dom.termInput.value);
+      dom.termInput.value = '';
+    });
+
+    // Subtle glitch tell when hovering the deceptive "确认回家并结束" button!
+    const fakeMetricsEl = dom.modalFakeEnd.querySelector('.fake-end-sheet__metrics');
+    const origMetricsHTML = fakeMetricsEl ? fakeMetricsEl.innerHTML : '';
+    dom.btnFakeBelieve.addEventListener('mouseenter', () => {
+      if (fakeMetricsEl) {
+        fakeMetricsEl.innerHTML =
+          '<span style="color:#b8382c">声压监测 <strong>-6.2 dB // 异常</strong></span><span>外部网络 <strong>NO SIGNAL</strong></span><span style="color:#b8382c">站点标识 <strong>FALSE EXIT</strong></span>';
+      }
+    });
+    dom.btnFakeBelieve.addEventListener('mouseleave', () => {
+      if (fakeMetricsEl) fakeMetricsEl.innerHTML = origMetricsHTML;
+    });
+
+    dom.btnFakeBelieve.addEventListener('click', () => {
+      dom.modalFakeEnd.hidden = true;
+      state.endDeceptionCleared = true;
+      triggerScareAndDeath('the_end', {
+        respawn: 'level0',
+        maliciousTag: '轻信「终末」假通关页面（被恶意拖回 Level 0）',
+        title: '你真的以为那是前厅吗？',
+        desc: '环境声压 -6.2 dB、外部网络断开、标识「THE END」——那是后室最著名的虚假结局陷阱！作为轻信假通关的惩罚，伪现实崩塌并将你直接丢回了 Level 0。',
+      });
+    });
+
+    dom.btnFakeDoubt.addEventListener('click', () => {
+      Audio.playDoorUnlock();
+      state.endDeceptionCleared = true;
+      state.endSawThrough = true;
+      saveState();
+      closeAllModals();
+      showSubtitle('你识破了 -6.2 dB 的假通关界面。整座图书馆陷入了绝对死寂。', 'whisper', 4800);
+    });
+
+    dom.btnCopyDossier.addEventListener('click', () => {
+      const badges = Array.from(dom.endBadges.querySelectorAll('.f-badge')).map((el) => el.textContent);
+      const traps = state.maliciousTrapsHit.length ? state.maliciousTrapsHit.join(' / ') : '无（全部识破！）';
+      const txt = [
+        `【后室光圈探索恐怖闯关 · 硬核解谜与受惊战绩】`,
+        `结局：${dom.endTitle.textContent}（${dom.endRank.textContent}）`,
+        `耗时：${formatTime(state.elapsedSec)} | 总死亡：${state.deaths} 次 | 被吓：${state.scaresTriggered} 次 | 短波提示：${state.radioHintsUsed} 次`,
+        `踩中的恶意陷阱：${traps}`,
+        `解锁徽章：${badges.join(' · ')}`,
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(txt)
+          .then(() => {
+            dom.btnCopyDossier.textContent = '已复制战绩！快发给朋友看';
+            setTimeout(() => (dom.btnCopyDossier.textContent = '复制受惊与通关战绩发给朋友'), 2600);
+          })
+          .catch(() => global.prompt('复制以下战绩发给朋友：', txt));
+      } else {
+        global.prompt('复制以下战绩发给朋友：', txt);
+      }
+    });
+
+    dom.btnStayPool.addEventListener('click', () => closeAllModals());
+    dom.btnReplayFull.addEventListener('click', fullReset);
+    dom.btnResetAll.addEventListener('click', fullReset);
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = $(btn.dataset.close);
+        if (target) target.hidden = true;
+        if (active) dom.body.classList.remove('has-modal');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!dom.modalFakeEnd.hidden || !dom.deathScreen.hidden || isScarePlaying) return;
+        closeAllModals();
+        return;
+      }
+      if ((e.key === 'f' || e.key === 'F') && active && !isScarePlaying && !dom.body.classList.contains('has-modal')) {
+        if (state.hasFlashlight) {
+          e.preventDefault();
+          toggleUVMode();
+        }
+      }
+    });
+  }
+
+  function enterExperience() {
+    active = true;
+    dom.introCurtain.style.pointerEvents = 'none';
+    dom.introCurtain.classList.add('is-dismissed');
+    setTimeout(() => {
+      if (active) dom.introCurtain.hidden = true;
+    }, 650);
+    dom.body.classList.remove('has-modal');
+    renderScene();
+    try {
+      Audio.setLevel(state.scene);
+    } catch (_) {}
+    if (sessionTickId) clearInterval(sessionTickId);
+    sessionTickId = setInterval(() => {
+      if (!active || state.endingReached) return;
+      state.elapsedSec += 1;
+      if (!isScarePlaying && !dom.body.classList.contains('has-modal')) {
+        state.zoneStuckSec += 1;
+      }
+    }, 1000);
+    if (state.scene === 'entry_atrium') {
+      const touchCopy =
+        isPortraitViewport() || (global.matchMedia && global.matchMedia('(pointer: coarse)').matches)
+          ? '欢迎来到 SOLSTICE 空间展馆。单指滑动光圈探索细节，按住异常缝隙可切出。'
+          : '欢迎来到 SOLSTICE 空间展馆。移动鼠标以光学视野探索细节。';
+      showSubtitle(touchCopy, 'whisper', 4800);
+    }
+  }
+
+  function fullReset() {
+    if (sceneTickId) clearInterval(sceneTickId);
+    cancelHold();
+    closeAllModals();
+    isScarePlaying = false;
+    l1Blackout = false;
+    l0VoltageDip = false;
+    l4LeftDoorVanished = false;
+    dom.body.classList.remove('is-uv-mode', 'is-l0-dip');
+    dom.atmoPatrolEdge.className = 'atmo-patrol-edge';
+    state = freshState();
+    try {
+      global.localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+    renderScene();
+    Audio.setUVMode(false);
+    Audio.setLevel('entry_atrium');
+    showSubtitle('空间已重置。你再次回到了午后安静的 SOLSTICE 展馆入口。', 'whisper', 4200);
+  }
+
+  /* ========================================================================
+     19. Boot
+     ======================================================================== */
+  function boot() {
+    try {
+      dom.body.classList.add('has-modal');
+      syncStageLayout();
+      const { w, h } = getStageSize();
+      mouse.x = w * 0.5;
+      mouse.y = h * 0.5;
+      beam.x = w * 0.5;
+      beam.y = h * 0.5;
+      bindEvents();
+      startOpticalLoop();
+
+      if (state.scene !== 'entry_atrium') {
+        dom.btnResume.hidden = false;
+        dom.btnResume.textContent = `继续上次探索（${SCENES[state.scene].title}）`;
+      }
+
+      renderScene();
+      if (dom.introFoot) {
+        dom.introFoot.textContent = 'EDITION IV · READY (V4) · 3D SPATIAL AUDIO';
+      }
+    } catch (err) {
+      if (dom.introFoot) {
+        dom.introFoot.textContent = '[BOOT ERR] ' + (err && err.message ? err.message : String(err));
+      }
+    }
+  }
+
+  boot();
+})(window);
+
+  </script>
   <!-- Background Async Loader for 22-Stem CoreAudio Bank (Auto-Retries on Slow Networks) -->
   <script id="async-audio-loader">
     (function () {
@@ -300,7 +6254,7 @@
       function loadBank() {
         tries += 1;
         var s = document.createElement('script');
-        s.src = 'audio_bank.js';
+        s.src = 'audio_bank.js?v=4';
         s.async = true;
         s.onload = function () {
           if (window.BackroomsAudio && typeof window.BackroomsAudio.onBankReady === 'function') {

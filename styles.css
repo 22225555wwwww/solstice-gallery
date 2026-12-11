@@ -89,7 +89,10 @@ button {
    ========================================================================== */
 .intro-curtain {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 900;
   background: #f3efe6;
   color: #171512;
@@ -226,7 +229,10 @@ button {
 
 /* Portrait Full-Frame Mode: Complete 16:9 Contain Without Cropping Edge Hotspots */
 body.is-fit-contain .scene-parallax {
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   transform: none !important;
@@ -247,7 +253,10 @@ body.has-modal .optical-cursor {
 
 .scene-parallax {
   position: absolute;
-  inset: -2.2%;
+  top: -2.2%;
+  right: -2.2%;
+  bottom: -2.2%;
+  left: -2.2%;
   width: 104.4%;
   height: 104.4%;
   transform: translate3d(var(--px), var(--py), 0) scale(1);
@@ -267,7 +276,10 @@ body.has-modal .optical-cursor {
 
 .scene-plate {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -304,7 +316,10 @@ body[data-mode="blackout"] .scene-plate--base {
 /* Cursor-Illuminated Sharp Layer + 1:1 Pixel-Locked Reveal Plate */
 .lit-mask-wrap {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
   -webkit-mask-image: radial-gradient(
     circle var(--beam-r) at var(--bx) var(--by),
@@ -338,7 +353,10 @@ body[data-mode="sanctuary"] .scene-plate--lit {
 /* Precision SVG Architectural Overlays */
 .uv-wash {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
@@ -363,7 +381,10 @@ body.is-uv-mode .scene-plate--lit {
 .svg-uv-layer,
 .svg-ambient-layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -404,7 +425,10 @@ body.is-l0-dip .atmo-flicker {
 /* Level 1 Blackout Directional Smiler Edge Shimmer (Subtle Visual + HRTF Accessibility) */
 .atmo-patrol-edge {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.5s ease;
@@ -427,7 +451,10 @@ body.is-l0-dip .atmo-flicker {
 /* Volumetric Dust Canvas */
 .fx-dust-canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -439,14 +466,20 @@ body.is-l0-dip .atmo-flicker {
    ========================================================================== */
 .fx-atmosphere {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
   z-index: 10;
 }
 
 .atmo-vignette {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.56) 100%);
   transition: opacity 0.8s;
 }
@@ -461,7 +494,10 @@ body[data-mode="vacuum"] .atmo-vignette {
 
 .atmo-flicker {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   opacity: 0;
   background: rgba(255, 238, 175, 0.06);
 }
@@ -480,7 +516,10 @@ body[data-mode="vacuum"] .atmo-vignette {
 
 .atmo-heat {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   opacity: 0;
   background: linear-gradient(180deg, rgba(220, 88, 36, 0.05) 0%, rgba(215, 72, 28, 0.28) 100%);
   mix-blend-mode: screen;
@@ -489,7 +528,10 @@ body[data-mode="vacuum"] .atmo-vignette {
 
 .atmo-rain {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   opacity: 0;
   background-image: linear-gradient(102deg, transparent 48%, rgba(196, 224, 245, 0.28) 50%, transparent 52%);
   background-size: 38px 92px;
@@ -510,7 +552,10 @@ body[data-mode="vacuum"] .atmo-vignette {
 
 .atmo-blackout {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(2, 4, 6, 0.48);
   opacity: 0;
   transition: opacity 0.25s ease;
@@ -525,7 +570,10 @@ body[data-mode="blackout"] .atmo-blackout {
    ========================================================================== */
 .hotspot-field {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 14;
 }
 
@@ -948,7 +996,10 @@ body.is-uv-mode .micro-btn__dot--uv {
    ========================================================================== */
 .scare-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 950;
   background: #000;
   overflow: hidden;
@@ -965,7 +1016,10 @@ body.is-uv-mode .micro-btn__dot--uv {
 
 .scare-overlay__flash {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: #fff;
   opacity: 0;
   pointer-events: none;
@@ -991,7 +1045,10 @@ body.is-uv-mode .micro-btn__dot--uv {
 
 .death-screen {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 920;
   background: rgba(6, 5, 5, 0.96);
   display: grid;
@@ -1062,7 +1119,10 @@ body.is-uv-mode .micro-btn__dot--uv {
 /* Reality-Tear Transition Veil */
 .transition-veil {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 880;
   background: #040404;
   display: grid;
@@ -1101,7 +1161,10 @@ body.is-uv-mode .micro-btn__dot--uv {
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 500;
   background: rgba(6, 8, 10, 0.78);
   backdrop-filter: blur(8px);
@@ -1231,7 +1294,10 @@ body.is-uv-mode .micro-btn__dot--uv {
 /* The End Deceptive Apple-Style White Settlement Sheet */
 .fake-end-backdrop {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 600;
   background: rgba(244, 245, 246, 0.94);
   display: grid;

@@ -151,6 +151,7 @@
     appShell: $('app-shell'),
     favicon: $('dynamic-favicon'),
     introCurtain: $('intro-curtain'),
+    introFoot: $('intro-foot'),
     btnEnterLandscape: $('btn-enter-landscape'),
     btnEnter: $('btn-enter-gallery'),
     btnResume: $('btn-resume-gallery'),
@@ -2312,18 +2313,40 @@
     global.addEventListener('resize', handleViewportChange);
     global.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 220));
 
-    if (dom.btnOrientToggle) {
-      dom.btnOrientToggle.addEventListener('click', () => {
-        softLandscape = !softLandscape;
-        syncStageLayout();
-        const { w, h } = getStageSize();
-        mouse.x = w * 0.5;
-        mouse.y = h * 0.5;
-        beam.x = w * 0.5;
-        beam.y = h * 0.5;
-        Audio.playClick(softLandscape ? 660 : 480);
-      });
-    }
+    const bindTap = (el, fn) => {
+      if (!el) return;
+      let lastFire = 0;
+      const fire = (e) => {
+        const now = Date.now();
+        if (now - lastFire < 380) return;
+        lastFire = now;
+        try {
+          fn(e);
+        } catch (err) {
+          if (dom.introFoot) dom.introFoot.textContent = '[ERR] ' + (err && err.message ? err.message : String(err));
+        }
+      };
+      el.addEventListener(
+        'touchend',
+        (e) => {
+          e.preventDefault();
+          fire(e);
+        },
+        { passive: false }
+      );
+      el.addEventListener('click', fire);
+    };
+
+    bindTap(dom.btnOrientToggle, () => {
+      softLandscape = !softLandscape;
+      syncStageLayout();
+      const { w, h } = getStageSize();
+      mouse.x = w * 0.5;
+      mouse.y = h * 0.5;
+      beam.x = w * 0.5;
+      beam.y = h * 0.5;
+      Audio.playClick(softLandscape ? 660 : 480);
+    });
 
     const onMove = (stageX, stageY, teleport) => {
       if (teleport) {
@@ -2395,30 +2418,30 @@
       }
     });
 
-    dom.btnUVToggle.addEventListener('click', toggleUVMode);
+    bindTap(dom.btnUVToggle, toggleUVMode);
 
-    if (dom.btnEnterLandscape) {
-      dom.btnEnterLandscape.addEventListener('click', () => {
+    bindTap(dom.btnEnterLandscape, () => {
+      try {
         Audio.init();
-        preloadAllScares();
-        softLandscape = true;
-        if (state.scene !== 'entry_atrium') {
-          state = freshState();
-          saveState();
-        }
-        syncStageLayout();
-        const { w, h } = getStageSize();
-        mouse.x = w * 0.5;
-        mouse.y = h * 0.5;
-        beam.x = w * 0.5;
-        beam.y = h * 0.5;
-        enterExperience();
-      });
-    }
+      } catch (_) {}
+      softLandscape = true;
+      if (state.scene !== 'entry_atrium') {
+        state = freshState();
+        saveState();
+      }
+      syncStageLayout();
+      const { w, h } = getStageSize();
+      mouse.x = w * 0.5;
+      mouse.y = h * 0.5;
+      beam.x = w * 0.5;
+      beam.y = h * 0.5;
+      enterExperience();
+    });
 
-    dom.btnEnter.addEventListener('click', () => {
-      Audio.init();
-      preloadAllScares();
+    bindTap(dom.btnEnter, () => {
+      try {
+        Audio.init();
+      } catch (_) {}
       softLandscape = false;
       if (state.scene !== 'entry_atrium') {
         state = freshState();
@@ -2428,18 +2451,20 @@
       enterExperience();
     });
 
-    dom.btnResume.addEventListener('click', () => {
-      Audio.init();
-      preloadAllScares();
+    bindTap(dom.btnResume, () => {
+      try {
+        Audio.init();
+      } catch (_) {}
+      syncStageLayout();
       enterExperience();
     });
 
-    dom.btnBack.addEventListener('click', () => {
+    bindTap(dom.btnBack, () => {
       const s = SCENES[state.scene];
       if (s && s.backTo) goToScene(s.backTo);
     });
 
-    dom.btnAlmondQuick.addEventListener('click', () => {
+    bindTap(dom.btnAlmondQuick, () => {
       if (state.almondWater <= 0) return;
       state.almondWater -= 1;
       Audio.playAlmondWater();
@@ -2451,7 +2476,7 @@
       showSubtitle('喝下一瓶冰凉的 Object 1 杏仁水，干渴与躁动的心跳平稳了下来。', null, 3600);
     });
 
-    dom.btnMap.addEventListener('click', openMapModal);
+    bindTap(dom.btnMap, openMapModal);
 
     dom.btnRadioHint.addEventListener('click', () => {
       if (state.zoneStuckSec < 60) return;
@@ -2574,10 +2599,16 @@
 
   function enterExperience() {
     active = true;
+    dom.introCurtain.style.pointerEvents = 'none';
     dom.introCurtain.classList.add('is-dismissed');
+    setTimeout(() => {
+      if (active) dom.introCurtain.hidden = true;
+    }, 650);
     dom.body.classList.remove('has-modal');
     renderScene();
-    Audio.setLevel(state.scene);
+    try {
+      Audio.setLevel(state.scene);
+    } catch (_) {}
     if (sessionTickId) clearInterval(sessionTickId);
     sessionTickId = setInterval(() => {
       if (!active || state.endingReached) return;
@@ -2619,22 +2650,31 @@
      19. Boot
      ======================================================================== */
   function boot() {
-    dom.body.classList.add('has-modal');
-    syncStageLayout();
-    const { w, h } = getStageSize();
-    mouse.x = w * 0.5;
-    mouse.y = h * 0.5;
-    beam.x = w * 0.5;
-    beam.y = h * 0.5;
-    bindEvents();
-    startOpticalLoop();
+    try {
+      dom.body.classList.add('has-modal');
+      syncStageLayout();
+      const { w, h } = getStageSize();
+      mouse.x = w * 0.5;
+      mouse.y = h * 0.5;
+      beam.x = w * 0.5;
+      beam.y = h * 0.5;
+      bindEvents();
+      startOpticalLoop();
 
-    if (state.scene !== 'entry_atrium') {
-      dom.btnResume.hidden = false;
-      dom.btnResume.textContent = `继续上次探索（${SCENES[state.scene].title}）`;
+      if (state.scene !== 'entry_atrium') {
+        dom.btnResume.hidden = false;
+        dom.btnResume.textContent = `继续上次探索（${SCENES[state.scene].title}）`;
+      }
+
+      renderScene();
+      if (dom.introFoot) {
+        dom.introFoot.textContent = 'EDITION IV · READY (V4) · 3D SPATIAL AUDIO';
+      }
+    } catch (err) {
+      if (dom.introFoot) {
+        dom.introFoot.textContent = '[BOOT ERR] ' + (err && err.message ? err.message : String(err));
+      }
     }
-
-    renderScene();
   }
 
   boot();
