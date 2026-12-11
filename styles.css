@@ -1,0 +1,1777 @@
+/* ==========================================================================
+   THE BACKROOMS // OPTICAL CINEMA EXPLORATION HORROR ENGINE
+   Apple Art Keynote Minimalism × A24 Liminal Horror × Dual-Plate Cursor Optics
+   ========================================================================== */
+
+:root {
+  --font-serif: "Cormorant Garamond", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Live Optical Cursor Variables (driven at 60fps by game.js spring physics) */
+  --bx: 50vw;
+  --by: 50vh;
+  --beam-r: 230px;
+  --beam-inner: 54%;
+  --px: 0px;
+  --py: 0px;
+
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --accent: #d9b656;
+  --danger: #d94c3d;
+  --good: #52c4b4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  overscroll-behavior: none;
+  background: #060708;
+  color: #efeae0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+::selection {
+  background: #c24a2a;
+  color: #fff;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. Opening Apple-Keynote Ritual Curtain (Unlocks Spatial Audio)
+   ========================================================================== */
+.intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: #f3efe6;
+  color: #171512;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  transition: opacity 0.9s var(--ease-apple), visibility 0.9s;
+}
+
+.intro-curtain.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-curtain__inner {
+  max-width: 560px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.intro-curtain__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.28em;
+  color: #4c463d;
+}
+
+.intro-curtain__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c24a2a;
+}
+
+.intro-curtain__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 6vw, 62px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #161411;
+}
+
+.intro-curtain__title em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.intro-curtain__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #5c564c;
+  max-width: 44ch;
+}
+
+.intro-curtain__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.intro-btn {
+  padding: 11px 28px;
+  background: #171512;
+  color: #f3efe6;
+  border: 1px solid #171512;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  transition: transform 0.25s var(--ease-apple), background-color 0.25s, color 0.25s;
+}
+
+.intro-btn:hover {
+  transform: translateY(-1px);
+  background: #2b2722;
+}
+
+.intro-btn--ghost {
+  background: transparent;
+  color: #171512;
+  border-color: #b7ae9e;
+}
+
+.intro-btn--ghost:hover {
+  background: rgba(23, 21, 18, 0.06);
+}
+
+.intro-curtain__foot {
+  margin-top: 22px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #8f8779;
+}
+
+/* ==========================================================================
+   2. 100vw x 100vh Edge-to-Edge Cinema Stage & Dual-Reality Mask
+   ========================================================================== */
+.cinema-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  background: #050607;
+  cursor: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+/* Portrait-Locked Mobile Fallback: Full 16:9 Contain Without Cropping Edge Hotspots */
+body.is-fit-contain .scene-parallax {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none !important;
+}
+
+body.is-fit-contain .scene-plate {
+  object-fit: contain;
+}
+
+/* Portrait Orientation Guidance Overlay (Touch Phones Only) */
+.rotate-curtain {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  background: rgba(10, 11, 13, 0.96);
+  color: #efeae0;
+  place-items: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.rotate-curtain__inner {
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.rotate-curtain__icon {
+  color: #e6cfa0;
+  animation: rotatePhoneHint 2.6s var(--ease-apple) infinite;
+}
+
+@keyframes rotatePhoneHint {
+  0%, 20% { transform: rotate(0deg); }
+  55%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.rotate-curtain__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.rotate-curtain__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(235, 228, 214, 0.72);
+}
+
+.rotate-curtain .intro-btn--ghost {
+  color: #e9e2d2;
+  border-color: rgba(235, 228, 214, 0.38);
+  font-size: 12px;
+  padding: 9px 20px;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  body:not(.is-fit-contain) .rotate-curtain {
+    display: grid;
+  }
+}
+
+/* Show regular cursor inside modals or intro */
+body.has-modal .cinema-stage {
+  cursor: default;
+}
+
+body.has-modal .optical-cursor {
+  opacity: 0 !important;
+}
+
+.scene-parallax {
+  position: absolute;
+  inset: -2.2%;
+  width: 104.4%;
+  height: 104.4%;
+  transform: translate3d(var(--px), var(--py), 0) scale(1);
+  transition: filter 0.65s var(--ease-apple);
+  will-change: transform;
+}
+
+.scene-parallax.is-noclip-squeeze {
+  animation: noclipPinch 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes noclipPinch {
+  0% { transform: translate3d(var(--px), var(--py), 0) scale(1); filter: none; }
+  60% { transform: translate3d(var(--px), var(--py), 0) scale(1.06); filter: contrast(1.22) saturate(1.25); }
+  100% { transform: translate3d(var(--px), var(--py), 0) scale(1.13); filter: contrast(1.45) blur(2.5px) hue-rotate(-14deg); }
+}
+
+.scene-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Graded Base Exposure Modes — Never Ugly Flat Black, Always Cinematic! */
+body[data-mode="sanctuary"] .scene-plate--base {
+  filter: brightness(0.92) contrast(1.02) saturate(0.96);
+  transition: filter 0.8s var(--ease-apple);
+}
+
+body[data-mode="horror"] .scene-plate--base {
+  filter: brightness(0.22) contrast(1.14) saturate(0.62) blur(0.6px);
+  transition: filter 0.7s var(--ease-apple);
+}
+
+body[data-mode="dim"] .scene-plate--base {
+  filter: brightness(0.36) contrast(1.08) saturate(0.76);
+  transition: filter 0.7s var(--ease-apple);
+}
+
+body[data-mode="vacuum"] .scene-plate--base {
+  filter: brightness(0.84) contrast(1.04) saturate(0.84);
+  transition: filter 0.7s var(--ease-apple);
+}
+
+body[data-mode="blackout"] .scene-plate--base {
+  filter: brightness(0.035) contrast(1.25) saturate(0.35);
+  transition: filter 0.22s ease;
+}
+
+/* Cursor-Illuminated Sharp Layer + 1:1 Pixel-Locked Reveal Plate */
+.lit-mask-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle var(--beam-r) at var(--bx) var(--by),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) var(--beam-inner),
+    rgba(0, 0, 0, 0.42) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--beam-r) at var(--bx) var(--by),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) var(--beam-inner),
+    rgba(0, 0, 0, 0.42) 80%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  transition: opacity 0.16s ease;
+}
+
+.lit-mask-wrap.is-flicker-out {
+  opacity: 0.08;
+}
+
+.scene-plate--lit {
+  filter: brightness(1.06) contrast(1.07) saturate(1.06);
+}
+
+body[data-mode="sanctuary"] .scene-plate--lit {
+  filter: brightness(1.03) contrast(1.04);
+}
+
+/* Precision SVG Architectural Overlays */
+.uv-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle var(--beam-r) at var(--bx) var(--by),
+    rgba(116, 70, 255, 0.34) 0%,
+    rgba(66, 36, 178, 0.42) 56%,
+    rgba(20, 10, 56, 0.56) 100%
+  );
+  mix-blend-mode: color;
+  transition: opacity 0.24s var(--ease-apple);
+}
+
+body.is-uv-mode .uv-wash {
+  opacity: 1;
+}
+
+body.is-uv-mode .scene-plate--lit {
+  filter: brightness(0.92) contrast(1.2) saturate(0.72);
+}
+
+.svg-reveal-layer,
+.svg-uv-layer,
+.svg-ambient-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.svg-uv-layer {
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(154, 114, 255, 0.85));
+  transition: opacity 0.25s var(--ease-apple);
+}
+
+body.is-uv-mode .svg-uv-layer {
+  opacity: 1;
+}
+
+/* Level 0 Fluorescent Voltage Dip Window */
+body.is-l0-dip .scene-plate--base {
+  filter: brightness(0.11) contrast(1.24) saturate(0.54) blur(0.8px) !important;
+  transition: filter 0.32s ease;
+}
+
+body.is-l0-dip .atmo-flicker {
+  background: rgba(178, 198, 224, 0.08);
+  opacity: 0.42 !important;
+}
+
+/* Non-Lethal Psychological Soft-Scare Micro Jolt */
+.cinema-stage.is-soft-scare .scene-parallax {
+  animation: softScareJolt 0.17s steps(2) 1;
+}
+
+@keyframes softScareJolt {
+  0% { filter: contrast(1.38) brightness(0.72) hue-rotate(-12deg); transform: translate3d(calc(var(--px) - 5px), calc(var(--py) + 2px), 0) scale(1.015); }
+  50% { filter: contrast(1.5) brightness(0.55) saturate(0.4); transform: translate3d(calc(var(--px) + 5px), calc(var(--py) - 2px), 0) scale(1.022); }
+  100% { filter: none; transform: translate3d(var(--px), var(--py), 0) scale(1); }
+}
+
+/* Level 1 Blackout Directional Smiler Edge Shimmer (Subtle Visual + HRTF Accessibility) */
+.atmo-patrol-edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.atmo-patrol-edge.is-left {
+  opacity: 1;
+  background: linear-gradient(90deg, rgba(168, 42, 34, 0.26) 0%, rgba(12, 6, 8, 0.06) 24%, transparent 45%);
+}
+
+.atmo-patrol-edge.is-right {
+  opacity: 1;
+  background: linear-gradient(270deg, rgba(168, 42, 34, 0.26) 0%, rgba(12, 6, 8, 0.06) 24%, transparent 45%);
+}
+
+.svg-ambient-layer {
+  z-index: 6;
+}
+
+/* Volumetric Dust Canvas */
+.fx-dust-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* ==========================================================================
+   3. Atmospheric Layers (Flicker, Heat, Rain, Blackout, Vignette)
+   ========================================================================== */
+.fx-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.atmo-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.56) 100%);
+  transition: opacity 0.8s;
+}
+
+body[data-mode="sanctuary"] .atmo-vignette {
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(20, 18, 14, 0.18) 100%);
+}
+
+body[data-mode="vacuum"] .atmo-vignette {
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(12, 16, 18, 0.24) 100%);
+}
+
+.atmo-flicker {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: rgba(255, 238, 175, 0.06);
+}
+
+.atmo-flicker.is-on {
+  opacity: 1;
+  animation: flFlicker 6.8s infinite;
+}
+
+@keyframes flFlicker {
+  0%, 88%, 93%, 100% { opacity: 0.14; }
+  89% { opacity: 0.0; }
+  90.5% { opacity: 0.44; }
+  91.5% { opacity: 0.03; }
+}
+
+.atmo-heat {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(220, 88, 36, 0.05) 0%, rgba(215, 72, 28, 0.28) 100%);
+  mix-blend-mode: screen;
+  transition: opacity 0.6s;
+}
+
+.atmo-rain {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image: linear-gradient(102deg, transparent 48%, rgba(196, 224, 245, 0.28) 50%, transparent 52%);
+  background-size: 38px 92px;
+  animation: rainDrop 0.85s linear infinite;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.18) 62%, transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.18) 62%, transparent 78%);
+  transition: opacity 0.6s;
+}
+
+.atmo-rain.is-on {
+  opacity: 0.34;
+}
+
+@keyframes rainDrop {
+  from { background-position: 0 0; }
+  to { background-position: -18px 92px; }
+}
+
+.atmo-blackout {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 6, 0.48);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+body[data-mode="blackout"] .atmo-blackout {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   4. Invisible-Until-Close Diegetic Hotspot Regions
+   ========================================================================== */
+.hotspot-field {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+}
+
+.hs-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: none;
+  outline: none;
+}
+
+/* Ultra-subtle optical glint ONLY when cursor gets very close (no spoilers!) */
+.hs-zone__glint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  border: 1px solid rgba(255, 250, 236, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-apple), transform 0.35s var(--ease-apple);
+}
+
+.hs-zone.is-near .hs-zone__glint {
+  opacity: 0.52;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.hs-zone.is-locked .hs-zone__glint {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scale(1.45);
+  border-color: #f4d378;
+}
+
+.hs-zone.is-danger.is-locked .hs-zone__glint {
+  border-color: #f07b65;
+}
+
+/* ==========================================================================
+   5. Apple / Leica ProRAW Custom SVG Optical Cursor Reticle
+   ========================================================================== */
+.optical-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  pointer-events: none;
+  transform: translate3d(-200px, -200px, 0);
+  will-change: transform;
+  transition: opacity 0.25s ease;
+}
+
+.optical-cursor__svg {
+  display: block;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.oc-outer {
+  fill: none;
+  stroke: rgba(248, 244, 234, 0.36);
+  stroke-width: 1;
+  transition: r 0.35s var(--ease-apple), stroke 0.28s, stroke-width 0.28s;
+}
+
+body[data-mode="sanctuary"] .oc-outer,
+body[data-mode="vacuum"] .oc-outer {
+  stroke: rgba(24, 22, 18, 0.34);
+}
+
+.oc-ticks {
+  stroke: rgba(248, 244, 234, 0.45);
+  stroke-width: 1;
+  transform-origin: 60px 60px;
+  transition: transform 0.55s var(--ease-apple), stroke 0.28s;
+}
+
+body[data-mode="sanctuary"] .oc-ticks,
+body[data-mode="vacuum"] .oc-ticks {
+  stroke: rgba(24, 22, 18, 0.42);
+}
+
+.oc-center {
+  fill: rgba(255, 252, 244, 0.85);
+  transition: fill 0.25s;
+}
+
+body[data-mode="sanctuary"] .oc-center,
+body[data-mode="vacuum"] .oc-center {
+  fill: rgba(24, 22, 18, 0.85);
+}
+
+.oc-progress {
+  fill: none;
+  stroke: #f3d177;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 226.19;
+  stroke-dashoffset: 226.19;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+
+/* Cursor Focus Lock States */
+.optical-cursor.is-focused .oc-outer {
+  r: 30;
+  stroke: rgba(248, 226, 152, 0.92);
+  stroke-width: 1.3;
+}
+
+.optical-cursor.is-focused .oc-ticks {
+  transform: rotate(45deg) scale(0.72);
+  stroke: rgba(248, 226, 152, 0.9);
+}
+
+.optical-cursor.is-danger-focus .oc-outer,
+.optical-cursor.is-danger-focus .oc-ticks {
+  stroke: #ef7c67;
+}
+
+.optical-cursor.is-stillness .oc-outer {
+  r: 40;
+  stroke: rgba(118, 238, 214, 0.78);
+  stroke-dasharray: 4 6;
+}
+
+body.is-uv-mode .oc-outer,
+body.is-uv-mode .oc-ticks {
+  stroke: rgba(166, 134, 255, 0.85);
+}
+
+body.is-uv-mode .oc-center {
+  fill: #b89cff;
+}
+
+.optical-cursor.is-shaking .optical-cursor__svg {
+  animation: cursorTremble 0.14s infinite;
+}
+
+@keyframes cursorTremble {
+  0% { transform: translate(-50%, -50%) translate(0, 0); }
+  25% { transform: translate(-50%, -50%) translate(2px, -1.5px); }
+  50% { transform: translate(-50%, -50%) translate(-2px, 1.5px); }
+  75% { transform: translate(-50%, -50%) translate(1.5px, 1.5px); }
+  100% { transform: translate(-50%, -50%) translate(0, 0); }
+}
+
+.optical-cursor__label {
+  position: absolute;
+  left: 34px;
+  top: 0;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.76);
+  border: 1px solid rgba(255, 250, 236, 0.22);
+  backdrop-filter: blur(10px);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: #f6f2e8;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.24s var(--ease-apple), transform 0.24s var(--ease-apple);
+}
+
+.optical-cursor.is-focused .optical-cursor__label:not(:empty) {
+  opacity: 1;
+}
+
+.optical-cursor.is-flip-left .optical-cursor__label {
+  left: auto;
+  right: 34px;
+}
+
+/* ==========================================================================
+   6. Whisper-Quiet Edge Chrome (<3% Screen Footprint)
+   ========================================================================== */
+.edge-top-left {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 35;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.78;
+  transition: opacity 0.4s;
+}
+
+.edge-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.edge-brand__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c24a2a;
+}
+
+.edge-brand__title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  color: #f5f1e8;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+body[data-mode="sanctuary"] .edge-brand__title,
+body[data-mode="vacuum"] .edge-brand__title {
+  color: #171512;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+}
+
+.edge-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: rgba(242, 238, 228, 0.7);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+}
+
+body[data-mode="sanctuary"] .edge-meta,
+body[data-mode="vacuum"] .edge-meta {
+  color: rgba(23, 21, 18, 0.62);
+  text-shadow: none;
+}
+
+.edge-top-right {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.micro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.56);
+  border: 1px solid rgba(255, 250, 240, 0.18);
+  backdrop-filter: blur(10px);
+  color: rgba(245, 241, 232, 0.88);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  transition: background-color 0.22s, border-color 0.22s, color 0.22s;
+}
+
+body[data-mode="sanctuary"] .micro-btn,
+body[data-mode="vacuum"] .micro-btn {
+  background: rgba(245, 242, 236, 0.72);
+  border-color: rgba(23, 21, 18, 0.16);
+  color: #1c1a16;
+}
+
+.micro-btn:hover {
+  border-color: rgba(245, 215, 130, 0.65);
+  background: rgba(18, 20, 24, 0.82);
+  color: #fff;
+}
+
+body[data-mode="sanctuary"] .micro-btn:hover,
+body[data-mode="vacuum"] .micro-btn:hover {
+  background: rgba(23, 21, 18, 0.9);
+  color: #f6f3ec;
+}
+
+.micro-btn__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.micro-btn__dot--good {
+  background: #5bd4bf;
+}
+
+.micro-btn__dot--uv {
+  background: #d8c89c;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+body.is-uv-mode #btn-uv-toggle {
+  border-color: rgba(162, 126, 255, 0.75);
+  background: rgba(34, 20, 68, 0.82);
+  color: #e4d8ff;
+}
+
+body.is-uv-mode .micro-btn__dot--uv {
+  background: #a982ff;
+  box-shadow: 0 0 8px #a982ff;
+}
+
+.edge-back-btn {
+  position: fixed;
+  bottom: 24px;
+  left: 26px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.65);
+  border: 1px solid rgba(255, 250, 240, 0.22);
+  backdrop-filter: blur(10px);
+  color: #f4efe4;
+  font-size: 12px;
+  transition: border-color 0.2s, transform 0.2s var(--ease-apple);
+}
+
+.edge-back-btn:hover {
+  border-color: rgba(245, 215, 130, 0.75);
+  transform: translateX(-2px);
+}
+
+.edge-status-pill {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(12, 13, 15, 0.72);
+  border: 1px solid rgba(255, 248, 232, 0.2);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #efeae0;
+  font-variant-numeric: tabular-nums;
+}
+
+.edge-status-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e5b855;
+}
+
+.edge-status-pill.is-danger {
+  border-color: rgba(235, 92, 74, 0.75);
+  color: #ffc5bc;
+}
+
+.edge-status-pill.is-danger .edge-status-pill__dot {
+  background: #ef5844;
+  animation: pulseDot 0.7s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+/* Bottom-Center A24 Cinema Subtitle Whisper */
+.subtitle-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 36;
+  max-width: min(680px, 84vw);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-apple), transform 0.45s var(--ease-apple);
+}
+
+.subtitle-bar.is-visible {
+  opacity: 1;
+}
+
+.subtitle-bar__text {
+  margin: 0;
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 4px;
+  background: rgba(8, 9, 11, 0.72);
+  backdrop-filter: blur(10px);
+  font-size: 13.5px;
+  line-height: 1.65;
+  letter-spacing: 0.03em;
+  color: #f4f0e6;
+}
+
+.subtitle-bar.is-warn .subtitle-bar__text {
+  background: rgba(46, 12, 10, 0.82);
+  color: #ffd8d1;
+}
+
+.subtitle-bar.is-whisper .subtitle-bar__text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: rgba(238, 224, 184, 0.92);
+}
+
+/* ==========================================================================
+   7. Zero-Latency Multi-Frame Jumpscare & Death Screen
+   ========================================================================== */
+.scare-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #000;
+  overflow: hidden;
+  pointer-events: all;
+}
+
+.scare-overlay__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: scareViolentShake 0.09s infinite;
+}
+
+.scare-overlay__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scare-overlay__flash.is-strobe {
+  animation: strobeFlash 0.14s steps(2) 4;
+}
+
+@keyframes scareViolentShake {
+  0% { transform: scale(1.09) translate(-10px, 6px) rotate(-0.8deg); }
+  25% { transform: scale(1.13) translate(12px, -8px) rotate(1.1deg); }
+  50% { transform: scale(1.08) translate(-14px, -6px) rotate(-1.2deg); }
+  75% { transform: scale(1.15) translate(10px, 10px) rotate(0.7deg); }
+  100% { transform: scale(1.1) translate(0, 0) rotate(0); }
+}
+
+@keyframes strobeFlash {
+  0% { opacity: 0.85; }
+  50% { opacity: 0; }
+  100% { opacity: 0.45; }
+}
+
+.death-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  background: rgba(6, 5, 5, 0.96);
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  cursor: default;
+}
+
+.death-screen__inner {
+  max-width: 520px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.death-screen__tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #de5444;
+}
+
+.death-screen__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 400;
+  color: #f4eee4;
+  letter-spacing: 0.08em;
+}
+
+.death-screen__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(235, 226, 214, 0.78);
+}
+
+.death-screen__stats {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(235, 180, 168, 0.86);
+  padding: 8px 16px;
+  border: 1px solid rgba(222, 84, 68, 0.35);
+  border-radius: 4px;
+}
+
+.death-btn {
+  margin-top: 8px;
+  padding: 10px 28px;
+  background: transparent;
+  color: #f4eee4;
+  border: 1px solid rgba(244, 238, 228, 0.45);
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.death-btn:hover {
+  background: #f4eee4;
+  color: #0b0a09;
+  border-color: #f4eee4;
+}
+
+/* Reality-Tear Transition Veil */
+.transition-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 880;
+  background: #040404;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s ease;
+}
+
+.transition-veil.is-active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.transition-veil.is-shear {
+  animation: shearTear 0.55s steps(4);
+}
+
+@keyframes shearTear {
+  0% { clip-path: inset(0 0 0 0); }
+  35% { clip-path: inset(14% 0 10% 0); }
+  70% { clip-path: inset(4% 0 18% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+.transition-veil__code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  color: rgba(235, 225, 195, 0.78);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   8. Diegetic Modals (Omega Terminal, Fake-End Apple Sheet, SVG Map, Finale)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(6, 8, 10, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  cursor: default;
+}
+
+.modal-backdrop--light {
+  background: rgba(235, 243, 241, 0.88);
+}
+
+/* Level 4 M.E.G. Omega Phosphor Terminal */
+.omega-term {
+  width: min(820px, 100%);
+  max-height: 82vh;
+  background: #09110f;
+  color: #bcebd6;
+  border: 1px solid #2b5043;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.8);
+  font-family: var(--font-mono);
+}
+
+.omega-term__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  background: #0e1a17;
+  border-bottom: 1px solid #234137;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+}
+
+.omega-term__close {
+  background: transparent;
+  border: 1px solid #305a4c;
+  color: #9dd4be;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.omega-term__body {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  min-height: 330px;
+  max-height: 55vh;
+}
+
+.omega-term__files {
+  border-right: 1px solid #1f3b31;
+  padding: 12px;
+  background: #0b1411;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term-tab {
+  text-align: left;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #84b9a4;
+  font-size: 11.5px;
+}
+
+.term-tab.is-active,
+.term-tab:hover {
+  background: rgba(94, 200, 168, 0.14);
+  border-color: #3f846d;
+  color: #e6fff5;
+}
+
+.omega-term__view {
+  padding: 18px 20px;
+  overflow-y: auto;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.78;
+  white-space: pre-wrap;
+  color: #d2f0e4;
+}
+
+.omega-term__cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0d1714;
+  border-top: 1px solid #234137;
+}
+
+.omega-term__prompt {
+  font-size: 12px;
+  color: #66c9b2;
+}
+
+.omega-term__cmd input {
+  flex: 1;
+  background: #060c0a;
+  border: 1px solid #28493e;
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #e6fff5;
+}
+
+.omega-term__cmd button,
+.term-quick-btn {
+  padding: 7px 14px;
+  background: #276855;
+  border: 1px solid #489d84;
+  border-radius: 4px;
+  color: #edfff8;
+  font-size: 12px;
+}
+
+/* The End Deceptive Apple-Style White Settlement Sheet */
+.fake-end-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(244, 245, 246, 0.94);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  cursor: default;
+}
+
+.fake-end-sheet {
+  width: min(540px, 100%);
+  padding: 36px 34px;
+  background: #ffffff;
+  color: #161a1d;
+  border: 1px solid #dce1e5;
+  border-radius: 12px;
+  box-shadow: 0 28px 72px rgba(15, 22, 28, 0.1);
+}
+
+.fake-end-sheet__kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: #1c7c61;
+  margin-bottom: 10px;
+}
+
+.fake-end-sheet__title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.fake-end-sheet__copy {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #4f5860;
+}
+
+.fake-end-sheet__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 14px;
+  background: #f4f6f7;
+  border: 1px solid #e1e6ea;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #535d66;
+  margin-bottom: 22px;
+}
+
+.fake-end-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fake-btn-primary {
+  padding: 10px 20px;
+  background: #161a1d;
+  color: #fff;
+  border: 1px solid #161a1d;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.fake-btn-ghost {
+  padding: 9px 18px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgba(130, 140, 150, 0.45);
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+.fake-btn-ghost:hover {
+  border-color: currentColor;
+}
+
+/* M.E.G. SVG Topology & Death Map Sheet */
+.map-sheet {
+  width: min(880px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px 26px;
+  background: #111417;
+  color: #e6e2d8;
+  border: 1px solid #2b3138;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.map-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.map-sheet__head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.map-sheet__head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #8c959e;
+}
+
+.map-sheet__svg-wrap {
+  background: #0a0c0e;
+  border: 1px solid #232930;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.topology-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.map-sheet__inv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: #181d22;
+  border: 1px solid #2e3740;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #e6e2d8;
+}
+
+.inv-pill__tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #66cbb8;
+}
+
+/* M.E.G. 60-Second Encrypted Shortwave Radio Hint Receiver */
+.meg-radio-box {
+  padding: 13px 15px;
+  background: #0d1216;
+  border: 1px solid #26313a;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meg-radio-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meg-radio-box__tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #6cc7b7;
+}
+
+.meg-radio-box__sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #8b96a0;
+}
+
+.meg-radio-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.meg-radio-btn:not(:disabled) {
+  border-color: rgba(102, 203, 184, 0.65);
+  color: #b8fff0;
+}
+
+.meg-radio-bar {
+  width: 100%;
+  height: 3px;
+  background: #1a2128;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.meg-radio-bar__fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #4b8f86, #8ef5e1);
+  transition: width 0.4s ease;
+}
+
+.meg-radio-output {
+  padding: 10px 12px;
+  background: #090d10;
+  border-left: 2px solid #66cbb8;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #e6dfc8;
+}
+
+.map-sheet__notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.note-card {
+  padding: 12px 14px;
+  background: #15191e;
+  border: 1px solid #262d34;
+  border-radius: 6px;
+}
+
+.note-card h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #f0e8d4;
+}
+
+.note-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #9ba4ad;
+}
+
+.map-sheet__foot {
+  padding-top: 8px;
+  border-top: 1px solid #23282e;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Finale Apple-Monograph Dossier Certificate */
+.finale-dossier {
+  width: min(740px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px 30px;
+  background: #f7faf9;
+  color: #10262a;
+  border: 1px solid #c3d9d6;
+  border-radius: 10px;
+  box-shadow: 0 32px 84px rgba(14, 42, 46, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.finale-dossier__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #cfe1df;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #4f7074;
+}
+
+.finale-dossier__rank {
+  padding: 3px 11px;
+  border: 1px solid #16857f;
+  color: #16857f;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.finale-dossier__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.finale-dossier__sub {
+  margin: -6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #5d7f84;
+}
+
+.finale-dossier__narrative {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #355459;
+}
+
+.finale-dossier__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.f-stat {
+  padding: 8px 11px;
+  background: #edf5f4;
+  border: 1px solid #cee0de;
+  border-radius: 6px;
+}
+
+.f-stat span {
+  display: block;
+  font-size: 10.5px;
+  color: #5b7b80;
+}
+
+.f-stat strong {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: #10262a;
+  font-variant-numeric: tabular-nums;
+}
+
+.f-stat--danger strong {
+  color: #b83b2e;
+}
+
+.finale-dossier__map {
+  background: #10191c;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.finale-dossier__map .topology-svg {
+  max-height: 190px;
+}
+
+.finale-dossier__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.f-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #16857f;
+  color: #115e5a;
+  background: rgba(22, 133, 127, 0.08);
+}
+
+.finale-dossier__traps {
+  font-size: 12.5px;
+  line-height: 1.65;
+  padding: 10px 14px;
+  background: #edf5f4;
+  border: 1px solid #cee0de;
+  border-radius: 6px;
+  color: #3a595e;
+}
+
+.finale-dossier__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .finale-dossier__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .omega-term__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Touch & Landscape QQ WebView Safe-Area Ergonomics */
+@media (pointer: coarse) {
+  .cinema-stage {
+    cursor: default;
+  }
+  .hs-zone {
+    cursor: pointer;
+    touch-action: none;
+  }
+  .hs-zone__glint {
+    opacity: 0.34;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  .modal-backdrop,
+  .fake-end-backdrop,
+  .death-screen {
+    touch-action: pan-y;
+  }
+  .omega-term__view,
+  .map-sheet,
+  .finale-dossier {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-height: 520px) {
+  .intro-curtain {
+    padding: 16px 24px;
+    overflow-y: auto;
+  }
+  .intro-curtain__inner {
+    gap: 10px;
+  }
+  .intro-curtain__title {
+    font-size: clamp(26px, 4.8vw, 40px);
+  }
+  .intro-curtain__desc {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .intro-curtain__foot {
+    margin-top: 6px;
+  }
+  .edge-top-left {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .edge-brand__title {
+    font-size: 13.5px;
+  }
+  .edge-meta {
+    font-size: 9.5px;
+  }
+  .edge-top-right {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+  .micro-btn {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+  .edge-back-btn {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(16px, env(safe-area-inset-left));
+    height: 30px;
+    font-size: 11.5px;
+  }
+  .edge-status-pill {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: max(14px, env(safe-area-inset-right));
+    padding: 5px 11px;
+    font-size: 10px;
+  }
+  .subtitle-bar {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: 72vw;
+  }
+  .subtitle-bar__text {
+    padding: 6px 13px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .omega-term {
+    max-height: 92dvh;
+  }
+  .omega-term__body {
+    min-height: 150px;
+    max-height: 52dvh;
+  }
+  .omega-term__view {
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .map-sheet,
+  .finale-dossier {
+    max-height: 92dvh;
+    padding: 16px 20px;
+    gap: 10px;
+  }
+  .fake-end-sheet {
+    padding: 20px 24px;
+  }
+  .fake-end-sheet__title {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-parallax,
+  .scare-overlay__img {
+    animation: none !important;
+  }
+}

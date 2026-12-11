@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>SOLSTICE // 空间建筑数字展廊</title>
+  <meta name="description" content="SOLSTICE 空间建筑光影数字展廊 · Edition IV 静默展区。建议佩戴耳机并开启音量探索画面细节。" />
+  <!-- QQ & Social Share Card Disguise Metadata -->
+  <meta itemprop="name" content="SOLSTICE // 空间建筑数字展廊" />
+  <meta itemprop="description" content="Edition IV · 04 号静默展区。建议佩戴耳机，以光学视野漫游建筑光影。" />
+  <meta itemprop="image" content="https://22225555wwwww.github.io/solstice-gallery/assets/entry_atrium.jpg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SOLSTICE // 空间建筑数字展廊" />
+  <meta property="og:description" content="Edition IV · 04 号静默展区。建议佩戴耳机，以光学视野漫游建筑光影。" />
+  <meta property="og:url" content="https://22225555wwwww.github.io/solstice-gallery/" />
+  <meta property="og:image" content="https://22225555wwwww.github.io/solstice-gallery/assets/entry_atrium.jpg" />
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3efe6'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c24a2a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mode="sanctuary" data-level="entry_atrium">
+
+  <!-- Opening Apple-Keynote Ritual Curtain (Unlocks Spatial Convolver Audio) -->
+  <div id="intro-curtain" class="intro-curtain" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-curtain__inner">
+      <div class="intro-curtain__mark">
+        <span class="intro-curtain__dot"></span>
+        <span>SOLSTICE</span>
+      </div>
+      <h1 class="intro-curtain__title" id="intro-title">Architecture of <em>Quiet</em> Space</h1>
+      <p class="intro-curtain__desc">
+        空间建筑光影数字展廊 · 04 号静默展区。<br />
+        电脑移动鼠标 / 手机单指滑动探照画面细节；请佩戴耳机并关闭手机静音开关。
+      </p>
+      <div class="intro-curtain__actions">
+        <button type="button" id="btn-enter-gallery" class="intro-btn">进入展廊</button>
+        <button type="button" id="btn-resume-gallery" class="intro-btn intro-btn--ghost" hidden>继续上次探索</button>
+      </div>
+      <div class="intro-curtain__foot">EDITION IV · 3D SPATIAL AUDIO · DESKTOP &amp; MOBILE LANDSCAPE</div>
+    </div>
+  </div>
+
+  <!-- Mobile Portrait Orientation Guidance (Prevents 16:9 Side Cropping on Phones) -->
+  <div id="rotate-curtain" class="rotate-curtain" role="dialog" aria-label="建议横屏体验">
+    <div class="rotate-curtain__inner">
+      <svg class="rotate-curtain__icon" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="13" y="6" width="22" height="36" rx="4" />
+        <line x1="21" y1="36" x2="27" y2="36" stroke-linecap="round" />
+      </svg>
+      <h2 class="rotate-curtain__title">请横屏握持手机</h2>
+      <p class="rotate-curtain__desc">
+        本作品采用 16:9 影院级光影构图，横屏可完整探索画面两侧隐蔽细节。<br />
+        请佩戴耳机，并关闭手机侧边静音开关。
+      </p>
+      <button type="button" id="btn-portrait-fallback" class="intro-btn intro-btn--ghost">锁定了竖屏？点此适配完整画面</button>
+    </div>
+  </div>
+
+  <!-- 100vw x 100vh Full-Bleed Cinema Exploration Stage -->
+  <main id="cinema-stage" class="cinema-stage" aria-label="全屏探索视窗">
+    <!-- 2.5D Parallax Scene Wrapper -->
+    <div id="scene-parallax" class="scene-parallax">
+      <!-- Ambient / Dimmed Base Plate -->
+      <img id="img-base" class="scene-plate scene-plate--base" src="assets/entry_atrium.jpg" alt="" draggable="false" />
+
+      <!-- Cursor-Illuminated Sharp Layer (OR 1:1 Pixel-Locked Dual-Reality Reveal Plate!) -->
+      <div id="lit-mask-wrap" class="lit-mask-wrap">
+        <img id="img-lit" class="scene-plate scene-plate--lit" src="assets/entry_atrium.jpg" alt="" draggable="false" />
+        <!-- 365nm Ultraviolet Optical Tint Wash (Active ONLY in UV mode inside the beam) -->
+        <div class="uv-wash" aria-hidden="true"></div>
+        <!-- Precision SVG Architectural Overlay revealed ONLY inside the optical beam -->
+        <svg id="svg-reveal-layer" class="svg-reveal-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <!-- Hidden 365nm UV Forensic SVG Markings revealed ONLY inside UV optical beam -->
+        <svg id="svg-uv-layer" class="svg-uv-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      </div>
+
+      <!-- Always-Visible Precision Interactive SVG Layer (Live Gauges / Interference Rings) -->
+      <svg id="svg-ambient-layer" class="svg-ambient-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+      <!-- Invisible-Until-Close Diegetic Hotspot Targets -->
+      <div id="hotspot-field" class="hotspot-field"></div>
+    </div>
+
+    <!-- 60fps Volumetric Dust Motes & Optical Rim Canvas -->
+    <canvas id="fx-dust-canvas" class="fx-dust-canvas" aria-hidden="true"></canvas>
+
+    <!-- Atmospheric Shaders (Fluorescent Flicker, Heat Shimmer, Blackout, Rain, Vignette) -->
+    <div id="fx-atmosphere" class="fx-atmosphere" aria-hidden="true">
+      <div class="atmo-vignette"></div>
+      <div class="atmo-flicker" id="atmo-flicker"></div>
+      <div class="atmo-heat" id="atmo-heat"></div>
+      <div class="atmo-rain" id="atmo-rain"></div>
+      <div class="atmo-blackout" id="atmo-blackout"></div>
+      <div class="atmo-patrol-edge" id="atmo-patrol-edge"></div>
+      <div class="atmo-grain"></div>
+    </div>
+
+    <!-- Leica / Apple ProRAW Custom SVG Optical Cursor Reticle -->
+    <div id="optical-cursor" class="optical-cursor" aria-hidden="true">
+      <svg class="optical-cursor__svg" viewBox="0 0 120 120" width="120" height="120">
+        <!-- Outer subtle focus ring -->
+        <circle class="oc-outer" cx="60" cy="60" r="46" />
+        <!-- Rotating corner brackets on hover -->
+        <g class="oc-ticks">
+          <line x1="60" y1="6" x2="60" y2="14" />
+          <line x1="60" y1="106" x2="60" y2="114" />
+          <line x1="6" y1="60" x2="14" y2="60" />
+          <line x1="106" y1="60" x2="114" y2="60" />
+        </g>
+        <!-- Press-and-hold radial progress arc (No-clip / Key turn / Stillness) -->
+        <circle class="oc-progress" id="oc-progress" cx="60" cy="60" r="36" />
+        <!-- Precision center dot -->
+        <circle class="oc-center" cx="60" cy="60" r="2.2" />
+      </svg>
+      <div class="optical-cursor__label" id="oc-label"></div>
+    </div>
+
+    <!-- Whisper-Quiet Top-Left Edge Telemetry -->
+    <header class="edge-top-left" role="banner">
+      <div class="edge-brand">
+        <span class="edge-brand__dot" id="edge-dot"></span>
+        <span class="edge-brand__title" id="edge-title">SOLSTICE · 入口主厅</span>
+      </div>
+      <div class="edge-meta" id="edge-meta">FRONTROOMS · 21.4°C</div>
+    </header>
+
+    <!-- Whisper-Quiet Top-Right Minimal Controls -->
+    <nav class="edge-top-right" aria-label="空间辅助工具">
+      <button type="button" class="micro-btn" id="btn-uv-toggle" hidden title="切换白光 / 365nm 紫外光谱（快捷键 F 或鼠标右键）">
+        <span class="micro-btn__dot micro-btn__dot--uv" id="uv-dot"></span>
+        <span id="uv-toggle-label">白光 · 切换UV [F]</span>
+      </button>
+      <button type="button" class="micro-btn" id="btn-almond-quick" hidden title="饮用 Object 1 杏仁水恢复维生状态">
+        <span class="micro-btn__dot micro-btn__dot--good"></span>
+        <span id="almond-quick-label">杏仁水 ×0</span>
+      </button>
+      <button type="button" class="micro-btn" id="btn-map" title="打开 M.E.G. 拓扑星图与随身档案">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="5" cy="10" r="2" />
+          <circle cx="15" cy="5.5" r="2" />
+          <circle cx="15" cy="14.5" r="2" />
+          <path d="M7 9.2 13 6.3M7 10.8l6 2.9" />
+        </svg>
+        <span>星图档案</span>
+      </button>
+      <button type="button" class="micro-btn" id="btn-audio" title="静音 / 开启空间声场" aria-label="音频开关">
+        <svg id="svg-vol-on" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M3.5 8H7l4.5-3.5v11L7 12H3.5V8Z" stroke-linejoin="round" />
+          <path d="M14.2 7.5a3.5 3.5 0 0 1 0 5M16.2 5.3a6.5 6.5 0 0 1 0 9.4" stroke-linecap="round" />
+        </svg>
+        <svg id="svg-vol-off" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" hidden>
+          <path d="M3.5 8H7l4.5-3.5v11L7 12H3.5V8Z" stroke-linejoin="round" />
+          <path d="m14 8 4 4m0-4-4 4" stroke-linecap="round" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Bottom-Left Subtle Back-Step Button (Only shown in Macros / Sub-Rooms) -->
+    <button type="button" id="btn-back-step" class="edge-back-btn" hidden>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 3.5 5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span id="back-step-label">退回上个镜头</span>
+    </button>
+
+    <!-- Bottom-Right Subtle Stillness / Blackout / Thermal Telemetry Gauge -->
+    <div id="edge-status-pill" class="edge-status-pill" hidden>
+      <span class="edge-status-pill__dot" id="status-pill-dot"></span>
+      <span id="status-pill-text"></span>
+    </div>
+
+    <!-- Bottom-Center A24 Cinema Subtitle Whisper -->
+    <div id="subtitle-bar" class="subtitle-bar" aria-live="polite">
+      <p id="subtitle-text" class="subtitle-bar__text"></p>
+    </div>
+  </main>
+
+  <!-- Zero-Latency Multi-Frame A24 Jumpscare Stage -->
+  <div id="scare-overlay" class="scare-overlay" hidden aria-hidden="true">
+    <img id="scare-img" class="scare-overlay__img" src="" alt="" draggable="false" />
+    <div class="scare-overlay__flash" id="scare-flash"></div>
+  </div>
+
+  <!-- Minimalist Death / Malicious Trap Consequence Screen -->
+  <div id="death-screen" class="death-screen" hidden role="dialog" aria-modal="true" aria-labelledby="death-title">
+    <div class="death-screen__inner">
+      <div class="death-screen__tag" id="death-tag">SIGNAL LOST // ENTITY ENCOUNTER</div>
+      <h2 class="death-screen__title" id="death-title">你死了</h2>
+      <p class="death-screen__desc" id="death-desc"></p>
+      <div class="death-screen__stats" id="death-stats"></div>
+      <button type="button" id="btn-respawn" class="death-btn">重新醒来</button>
+    </div>
+  </div>
+
+  <!-- Reality-Tear Transition Veil -->
+  <div id="transition-veil" class="transition-veil" aria-hidden="true">
+    <span class="transition-veil__code" id="transition-code"></span>
+  </div>
+
+  <!-- Diegetic Modal 1: Level 4 M.E.G. Omega Retro Phosphor Terminal -->
+  <div id="modal-terminal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="term-title">
+    <div class="omega-term">
+      <div class="omega-term__head">
+        <span id="term-title">M.E.G. BASE OMEGA // TERMINAL 04-B</span>
+        <button type="button" class="omega-term__close" data-close="modal-terminal">ESC ×</button>
+      </div>
+      <div class="omega-term__body">
+        <aside class="omega-term__files" id="term-files"></aside>
+        <div class="omega-term__view" id="term-view"></div>
+      </div>
+      <form id="term-form" class="omega-term__cmd" autocomplete="off">
+        <span class="omega-term__prompt">OMEGA:\&gt;</span>
+        <input id="term-input" type="text" placeholder="输入终端指令（如 UNLOCK <授权码> / REFILL / HELP）" spellcheck="false" />
+        <button type="submit">执行</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Diegetic Modal 2: The End Apple-Minimalist Fake-Escape Deception Page -->
+  <div id="modal-fake-end" class="fake-end-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="fake-title">
+    <div class="fake-end-sheet">
+      <div class="fake-end-sheet__kicker">SOLSTICE // CONNECTION RESTORED</div>
+      <h2 class="fake-end-sheet__title" id="fake-title">恭喜你，已安全返回前厅</h2>
+      <p class="fake-end-sheet__copy">
+        空间切出异常已全部终止。你已离开后室并回到了安静的阅览大厅。点击下方按钮即可退出记录、结束这场旅程。
+      </p>
+      <div class="fake-end-sheet__metrics">
+        <span>声压监测 <strong>-6.2 dB</strong></span>
+        <span>外部网络 <strong>未连接</strong></span>
+        <span>站点标识 <strong>THE END</strong></span>
+      </div>
+      <div class="fake-end-sheet__actions">
+        <button type="button" id="btn-fake-believe" class="fake-btn-primary">确认回家并结束</button>
+        <button type="button" id="btn-fake-doubt" class="fake-btn-ghost">不对劲……不要相信这个页面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diegetic Modal 3: M.E.G. Dynamic SVG Topology & Death Map + Field Notes -->
+  <div id="modal-map" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="map-sheet">
+      <div class="map-sheet__head">
+        <div>
+          <h2 id="map-title">M.E.G. 空间拓扑星图与勘探记录</h2>
+          <p>实时记录你的后室轨迹、死亡坐标与 Wikidot 社区规则档案</p>
+        </div>
+        <button type="button" class="micro-btn" data-close="modal-map">关闭 ×</button>
+      </div>
+      <div class="map-sheet__svg-wrap">
+        <svg id="svg-topology-map" class="topology-svg" viewBox="0 15 840 278" role="img" aria-label="后室探索路径与死亡分布图"></svg>
+      </div>
+      <div class="map-sheet__inv" id="map-inventory"></div>
+      <div class="meg-radio-box" id="meg-radio-box">
+        <div class="meg-radio-box__head">
+          <div>
+            <span class="meg-radio-box__tag">M.E.G. ENCRYPTED SHORTWAVE // 隐晦思路频率</span>
+            <p class="meg-radio-box__sub" id="radio-status-text">同一区域停滞满 60 秒后将自动捕获加密短波（仅提供隐晦思路，绝不剧透答案）</p>
+          </div>
+          <button type="button" class="micro-btn meg-radio-btn" id="btn-radio-hint" disabled>捕获中 (60s)</button>
+        </div>
+        <div class="meg-radio-bar"><div class="meg-radio-bar__fill" id="radio-bar-fill"></div></div>
+        <div class="meg-radio-output" id="radio-output" hidden></div>
+      </div>
+      <div class="map-sheet__notes" id="map-notes"></div>
+      <div class="map-sheet__foot">
+        <button type="button" id="btn-reset-all" class="fake-btn-ghost">清除存档 · 从前厅重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diegetic Modal 4: Finale Apple-Monograph Dossier Certificate (Share with Friend!) -->
+  <div id="modal-ending" class="modal-backdrop modal-backdrop--light" hidden role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="finale-dossier">
+      <div class="finale-dossier__top">
+        <span>M.E.G. ARCHIVE // 终局勘探与受惊战绩证书</span>
+        <span class="finale-dossier__rank" id="end-rank">RANK S</span>
+      </div>
+      <h2 class="finale-dossier__title" id="end-title">抵达崇高圣殿 · Level 37</h2>
+      <p class="finale-dossier__sub" id="end-sub">SURVIVAL DIFFICULTY CLASS 0 — DEVOID OF ENTITIES</p>
+      <p class="finale-dossier__narrative" id="end-narrative"></p>
+
+      <div class="finale-dossier__stats" id="end-stats"></div>
+      <div class="finale-dossier__map">
+        <svg id="svg-ending-map" class="topology-svg" viewBox="0 15 840 278" aria-label="本次完整后室死亡与通关路线图"></svg>
+      </div>
+      <div class="finale-dossier__badges" id="end-badges"></div>
+      <div class="finale-dossier__traps" id="end-traps"></div>
+
+      <div class="finale-dossier__actions">
+        <button type="button" id="btn-copy-dossier" class="intro-btn">复制受惊与通关战绩发给朋友</button>
+        <button type="button" id="btn-stay-pool" class="intro-btn intro-btn--ghost">留在 Level 37 欣赏光影</button>
+        <button type="button" id="btn-replay-full" class="intro-btn intro-btn--ghost">重新挑战</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio_bank.js"></script>
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
