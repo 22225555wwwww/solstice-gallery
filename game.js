@@ -108,7 +108,9 @@
   let hoveredHotspot = null;
   let holdRAF = null;
   let holdTarget = null;
+  let holdOrigin = null;
   let holdStart = 0;
+  let softLandscape = false;
 
   // Real-Time Environmental Director States
   let l0VoltageDip = false;
@@ -146,11 +148,12 @@
   const $ = (id) => document.getElementById(id);
   const dom = {
     body: document.body,
+    appShell: $('app-shell'),
     favicon: $('dynamic-favicon'),
     introCurtain: $('intro-curtain'),
+    btnEnterLandscape: $('btn-enter-landscape'),
     btnEnter: $('btn-enter-gallery'),
     btnResume: $('btn-resume-gallery'),
-    btnPortraitFallback: $('btn-portrait-fallback'),
 
     stage: $('cinema-stage'),
     parallax: $('scene-parallax'),
@@ -175,6 +178,8 @@
     edgeDot: $('edge-dot'),
     edgeTitle: $('edge-title'),
     edgeMeta: $('edge-meta'),
+    btnOrientToggle: $('btn-orient-toggle'),
+    orientToggleLabel: $('orient-toggle-label'),
     btnUVToggle: $('btn-uv-toggle'),
     uvToggleLabel: $('uv-toggle-label'),
     btnAlmondQuick: $('btn-almond-quick'),
@@ -391,12 +396,59 @@
   }
 
   /* ========================================================================
-     6. Exact object-fit: cover / contain Sub-Pixel Hotspot & SVG Alignment
+     6. Viewport Shell, Software 90deg Landscape Transform & Sub-Pixel Alignment
      ======================================================================== */
+  function isPortraitViewport() {
+    return global.innerWidth < global.innerHeight;
+  }
+
+  function isSoftLandscapeActive() {
+    return softLandscape && isPortraitViewport();
+  }
+
+  function getStageSize() {
+    if (isSoftLandscapeActive()) {
+      return { w: global.innerHeight, h: global.innerWidth };
+    }
+    return { w: global.innerWidth, h: global.innerHeight };
+  }
+
+  /** Converts screen client coordinates into stage-local coordinates (0.0px error in 90deg mode!) */
+  function screenToStage(clientX, clientY) {
+    if (isSoftLandscapeActive()) {
+      return { x: clientY, y: global.innerWidth - clientX };
+    }
+    return { x: clientX, y: clientY };
+  }
+
+  function syncStageLayout() {
+    const portrait = isPortraitViewport();
+    const rot = isSoftLandscapeActive();
+    const { w, h } = getStageSize();
+
+    document.documentElement.style.setProperty('--stage-w', w + 'px');
+    document.documentElement.style.setProperty('--stage-h', h + 'px');
+
+    dom.body.classList.toggle('is-soft-landscape', rot);
+    // In portrait without 90deg software rotation, automatically use full-frame contain so 100% of hotspots stay clickable!
+    dom.body.classList.toggle('is-fit-contain', portrait && !rot);
+
+    if (dom.btnOrientToggle) {
+      dom.btnOrientToggle.hidden = !portrait;
+      dom.orientToggleLabel.textContent = rot ? '切换竖屏' : '切换横屏';
+    }
+    if (dom.btnEnter) {
+      dom.btnEnter.textContent = portrait ? '竖屏直接进入' : '进入展廊';
+      dom.btnEnter.classList.toggle('intro-btn--ghost', portrait);
+    }
+
+    syncHotspotCoverRect();
+    initDustParticles();
+  }
+
   function syncHotspotCoverRect() {
-    const rect = dom.parallax.getBoundingClientRect();
-    const W = rect.width;
-    const H = rect.height;
+    const W = dom.parallax.offsetWidth;
+    const H = dom.parallax.offsetHeight;
     if (!W || !H) return;
     const aspect = 16 / 9;
     const isContain = dom.body.classList.contains('is-fit-contain');
@@ -456,8 +508,7 @@
      8. Volumetric Dust Motes + Optical Rim 60fps Canvas Loop
      ======================================================================== */
   function initDustParticles() {
-    const w = global.innerWidth;
-    const h = global.innerHeight;
+    const { w, h } = getStageSize();
     dom.dustCanvas.width = w;
     dom.dustCanvas.height = h;
     dustParticles.length = 0;
@@ -480,32 +531,38 @@
     function frame(now) {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
+      const { w: stageW, h: stageH } = getStageSize();
 
       const lerpFactor = 1 - Math.exp(-14 * dt);
       beam.x += (mouse.x - beam.x) * lerpFactor;
       beam.y += (mouse.y - beam.y) * lerpFactor;
 
       const scene = SCENES[state.scene];
-      const baseR = (scene ? scene.beamRadius : 220) + (state.hasFlashlight && scene.mode !== 'sanctuary' ? 48 : 0);
+      const radiusScale = Math.max(0.54, Math.min(1, stageW / 860));
+      const baseR = ((scene ? scene.beamRadius : 220) + (state.hasFlashlight && scene.mode !== 'sanctuary' ? 48 : 0)) * radiusScale;
       const blackoutScale = l1Blackout ? (state.hasFlashlight ? 0.8 : 0.46) : 1;
       beam.targetR = baseR * blackoutScale + Math.min(24, mouse.speed * 0.35);
       beam.r += (beam.targetR - beam.r) * (1 - Math.exp(-9 * dt));
 
-      const nx = mouse.x / Math.max(1, global.innerWidth) - 0.5;
-      const ny = mouse.y / Math.max(1, global.innerHeight) - 0.5;
-      parallax.x += (-nx * 24 - parallax.x) * (1 - Math.exp(-5 * dt));
-      parallax.y += (-ny * 14 - parallax.y) * (1 - Math.exp(-5 * dt));
+      const isContain = dom.body.classList.contains('is-fit-contain');
+      const nx = mouse.x / Math.max(1, stageW) - 0.5;
+      const ny = mouse.y / Math.max(1, stageH) - 0.5;
+      const targetPx = isContain ? 0 : -nx * 24;
+      const targetPy = isContain ? 0 : -ny * 14;
+      parallax.x += (targetPx - parallax.x) * (1 - Math.exp(-5 * dt));
+      parallax.y += (targetPy - parallax.y) * (1 - Math.exp(-5 * dt));
 
       dom.parallax.style.setProperty('--px', parallax.x.toFixed(2) + 'px');
       dom.parallax.style.setProperty('--py', parallax.y.toFixed(2) + 'px');
 
-      const maskRect = dom.litMaskWrap.getBoundingClientRect();
-      dom.litMaskWrap.style.setProperty('--bx', (beam.x - maskRect.left).toFixed(1) + 'px');
-      dom.litMaskWrap.style.setProperty('--by', (beam.y - maskRect.top).toFixed(1) + 'px');
+      const bx = beam.x - (dom.parallax.offsetLeft + parallax.x);
+      const by = beam.y - (dom.parallax.offsetTop + parallax.y);
+      dom.litMaskWrap.style.setProperty('--bx', bx.toFixed(1) + 'px');
+      dom.litMaskWrap.style.setProperty('--by', by.toFixed(1) + 'px');
       dom.litMaskWrap.style.setProperty('--beam-r', beam.r.toFixed(1) + 'px');
 
       dom.cursor.style.transform = `translate3d(${beam.x.toFixed(1)}px, ${beam.y.toFixed(1)}px, 0)`;
-      dom.cursor.classList.toggle('is-flip-left', beam.x > global.innerWidth * 0.72);
+      dom.cursor.classList.toggle('is-flip-left', beam.x > stageW * 0.72);
 
       updateHotspotProximity();
 
@@ -578,10 +635,9 @@
 
     zones.forEach((el) => {
       const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const dist = Math.hypot(beam.x - cx, beam.y - cy);
-      const radius = Math.max(46, r.width / 2);
+      const pt = screenToStage(r.left + r.width / 2, r.top + r.height / 2);
+      const dist = Math.hypot(beam.x - pt.x, beam.y - pt.y);
+      const radius = Math.max(46, (el.offsetWidth || r.width) / 2);
 
       el.classList.toggle('is-near', dist < radius * 2.1);
       el.classList.toggle('is-locked', dist < radius);
@@ -1075,10 +1131,9 @@
 
       if (hs.holdMs) {
         let done = false;
-        btn.addEventListener('pointerdown', (e) => {
-          if (e.button === 2) return; // Ignore right-click UV toggle!
-          e.preventDefault();
+        const beginHold = (stageX, stageY) => {
           done = false;
+          holdOrigin = { x: stageX, y: stageY };
 
           // Pre-check Hub Door 37 key
           if (scene.id === 'hub_door37' && hs.id === 'unlock_door37' && !state.hasKey37) {
@@ -1091,7 +1146,6 @@
           if (scene.id === 'level0' && hs.id === 'dark_wall_noclip') {
             l0HoldStartedDuringDip = l0VoltageDip;
             if (!l0HoldStartedDuringDip) {
-              // Brief physical resistance then bounce back!
               startHold({ id: hs.id, holdMs: 380 }, () => {
                 done = true;
                 Audio.playWarning();
@@ -1106,7 +1160,7 @@
             done = true;
             onHotspotTrigger(scene.id, hs.id);
           });
-        });
+        };
 
         const abort = () => {
           if (!done && holdTarget && holdTarget.id === hs.id) {
@@ -1114,11 +1168,46 @@
             showSubtitle('力道中断——光学环尚未彻底合拢。', 'whisper', 2600);
           }
         };
-        btn.addEventListener('pointerup', abort);
-        btn.addEventListener('pointerleave', () => {
+
+        // Native touch handlers (immune to QQ WebView PointerEvent cancel/menu quirks!)
+        btn.addEventListener(
+          'touchstart',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            Audio.resumeIfSuspended();
+            const t = e.touches && e.touches[0];
+            const pt = t ? screenToStage(t.clientX, t.clientY) : { x: mouse.x, y: mouse.y };
+            mouse.x = pt.x;
+            mouse.y = pt.y;
+            beam.x = pt.x;
+            beam.y = pt.y;
+            beginHold(pt.x, pt.y);
+          },
+          { passive: false }
+        );
+        btn.addEventListener('touchend', abort);
+        btn.addEventListener('touchcancel', cancelHold);
+
+        // Mouse / pen handlers (skip touch so it never double-fires)
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch' || e.button === 2) return;
+          e.preventDefault();
+          const pt = screenToStage(e.clientX, e.clientY);
+          beginHold(pt.x, pt.y);
+        });
+        btn.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'touch') return;
+          abort();
+        });
+        btn.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'touch') return;
           if (holdTarget && holdTarget.id === hs.id) cancelHold();
         });
-        btn.addEventListener('pointercancel', cancelHold);
+        btn.addEventListener('pointercancel', (e) => {
+          if (e.pointerType === 'touch') return;
+          cancelHold();
+        });
       } else {
         btn.addEventListener('click', () => onHotspotTrigger(scene.id, hs.id));
       }
@@ -1299,7 +1388,7 @@
 
           // Rule C: True 3D Binaural Directional Avoidance (t = 5.5s..8.25s)
           if (l1BlackoutElapsed >= 5.5 && l1BlackoutElapsed <= 8.25) {
-            const nx = beam.x / Math.max(1, global.innerWidth);
+            const nx = beam.x / Math.max(1, getStageSize().w);
             const exposed = l1PatrolSide < 0 ? nx < 0.44 : nx > 0.56;
             if (exposed) {
               l1PatrolExposeSec += 0.25;
@@ -1359,7 +1448,7 @@
 
       // 4) LEVEL 4 CORRIDOR: Real Wikidot Line-of-Sight Vanishing Door!
       if (sceneId === 'l4_corridor' && !l4LeftDoorVanished) {
-        const nx = beam.x / Math.max(1, global.innerWidth);
+        const nx = beam.x / Math.max(1, getStageSize().w);
         if (nx > 0.62 || (hoveredHotspot && hoveredHotspot.id === 'bait_neon_door')) {
           l4LookAwaySec += 0.25;
           if (l4LookAwaySec === 1.5) {
@@ -1448,6 +1537,7 @@
       holdRAF = null;
     }
     holdTarget = null;
+    holdOrigin = null;
     dom.ocProgress.style.strokeDashoffset = '226.19';
     dom.parallax.classList.remove('is-noclip-squeeze');
   }
@@ -2214,46 +2304,86 @@
      ======================================================================== */
   function bindEvents() {
     const handleViewportChange = () => {
-      if (global.innerWidth > global.innerHeight && dom.body.classList.contains('is-fit-contain')) {
-        dom.body.classList.remove('is-fit-contain');
+      if (!isPortraitViewport() && softLandscape) {
+        softLandscape = false;
       }
-      syncHotspotCoverRect();
-      initDustParticles();
+      syncStageLayout();
     };
     global.addEventListener('resize', handleViewportChange);
     global.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 220));
 
-    if (dom.btnPortraitFallback) {
-      dom.btnPortraitFallback.addEventListener('click', () => {
-        dom.body.classList.add('is-fit-contain');
-        syncHotspotCoverRect();
-        initDustParticles();
+    if (dom.btnOrientToggle) {
+      dom.btnOrientToggle.addEventListener('click', () => {
+        softLandscape = !softLandscape;
+        syncStageLayout();
+        const { w, h } = getStageSize();
+        mouse.x = w * 0.5;
+        mouse.y = h * 0.5;
+        beam.x = w * 0.5;
+        beam.y = h * 0.5;
+        Audio.playClick(softLandscape ? 660 : 480);
       });
     }
 
-    const onMove = (x, y, teleport) => {
+    const onMove = (stageX, stageY, teleport) => {
       if (teleport) {
         mouse.vx = 0;
         mouse.vy = 0;
         mouse.speed = 0;
       } else {
-        const dx = x - mouse.x;
-        const dy = y - mouse.y;
+        const dx = stageX - mouse.x;
+        const dy = stageY - mouse.y;
         mouse.vx = dx;
         mouse.vy = dy;
         mouse.speed = Math.hypot(dx, dy);
       }
-      mouse.x = x;
-      mouse.y = y;
+      mouse.x = stageX;
+      mouse.y = stageY;
       mouse.lastMoveAt = performance.now();
     };
 
-    document.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY, false));
+    // Mouse / Pen Pointer Events (ignore touch here since native touch events handle mobile QQ cleanly!)
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const pt = screenToStage(e.clientX, e.clientY);
+      onMove(pt.x, pt.y, false);
+    });
     document.addEventListener('pointerdown', (e) => {
       Audio.resumeIfSuspended();
-      // On touchscreens, tapping a new spot must NOT spike mouse.speed into a false Smiler alert!
-      onMove(e.clientX, e.clientY, e.pointerType === 'touch');
+      if (e.pointerType === 'touch') return;
+      const pt = screenToStage(e.clientX, e.clientY);
+      onMove(pt.x, pt.y, false);
     });
+
+    // Native Mobile Touch Engine (100% compatible with iOS QQ WKWebView & Android QQ X5 WebView!)
+    dom.stage.addEventListener(
+      'touchstart',
+      (e) => {
+        Audio.resumeIfSuspended();
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        const pt = screenToStage(t.clientX, t.clientY);
+        onMove(pt.x, pt.y, true);
+      },
+      { passive: true }
+    );
+    dom.stage.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!active || isScarePlaying || dom.body.classList.contains('has-modal')) return;
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        const pt = screenToStage(t.clientX, t.clientY);
+        onMove(pt.x, pt.y, false);
+        // Forgiving finger jitter tolerance during long-press No-clip (52px radius)
+        if (holdTarget && holdOrigin && Math.hypot(pt.x - holdOrigin.x, pt.y - holdOrigin.y) > 52) {
+          cancelHold();
+          showSubtitle('手指滑离了感应区——请按住不放直至光环合拢。', 'whisper', 2600);
+        }
+      },
+      { passive: false }
+    );
 
     // Suppress mobile QQ long-press image menu; right-click toggles 365nm UV on desktop!
     dom.stage.addEventListener('contextmenu', (e) => {
@@ -2267,13 +2397,34 @@
 
     dom.btnUVToggle.addEventListener('click', toggleUVMode);
 
+    if (dom.btnEnterLandscape) {
+      dom.btnEnterLandscape.addEventListener('click', () => {
+        Audio.init();
+        preloadAllScares();
+        softLandscape = true;
+        if (state.scene !== 'entry_atrium') {
+          state = freshState();
+          saveState();
+        }
+        syncStageLayout();
+        const { w, h } = getStageSize();
+        mouse.x = w * 0.5;
+        mouse.y = h * 0.5;
+        beam.x = w * 0.5;
+        beam.y = h * 0.5;
+        enterExperience();
+      });
+    }
+
     dom.btnEnter.addEventListener('click', () => {
       Audio.init();
       preloadAllScares();
+      softLandscape = false;
       if (state.scene !== 'entry_atrium') {
         state = freshState();
         saveState();
       }
+      syncStageLayout();
       enterExperience();
     });
 
@@ -2436,7 +2587,11 @@
       }
     }, 1000);
     if (state.scene === 'entry_atrium') {
-      showSubtitle('欢迎来到 SOLSTICE 空间展馆。移动鼠标以光学视野探索细节。', 'whisper', 4600);
+      const touchCopy =
+        isPortraitViewport() || (global.matchMedia && global.matchMedia('(pointer: coarse)').matches)
+          ? '欢迎来到 SOLSTICE 空间展馆。单指滑动光圈探索细节，按住异常缝隙可切出。'
+          : '欢迎来到 SOLSTICE 空间展馆。移动鼠标以光学视野探索细节。';
+      showSubtitle(touchCopy, 'whisper', 4800);
     }
   }
 
@@ -2465,7 +2620,12 @@
      ======================================================================== */
   function boot() {
     dom.body.classList.add('has-modal');
-    initDustParticles();
+    syncStageLayout();
+    const { w, h } = getStageSize();
+    mouse.x = w * 0.5;
+    mouse.y = h * 0.5;
+    beam.x = w * 0.5;
+    beam.y = h * 0.5;
     bindEvents();
     startOpticalLoop();
 

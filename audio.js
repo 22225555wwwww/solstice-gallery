@@ -116,10 +116,21 @@
           }
         }
 
-        this.decodingPromise = this._decodeAudioBank();
-        return this.decodingPromise;
+        if (global.BACKROOMS_AUDIO_BANK) {
+          this.decodingPromise = this._decodeAudioBank();
+          return this.decodingPromise;
+        }
+        return Promise.resolve(true);
       } catch (_) {
         return Promise.resolve(false);
+      }
+    }
+
+    /** Called automatically when async audio_bank.js finishes downloading over mobile networks */
+    onBankReady() {
+      if (!this.ctx || this.ready || this.decodingPromise) return;
+      if (global.BACKROOMS_AUDIO_BANK) {
+        this.decodingPromise = this._decodeAudioBank();
       }
     }
 

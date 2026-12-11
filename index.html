@@ -21,6 +21,9 @@
 </head>
 <body data-mode="sanctuary" data-level="entry_atrium">
 
+  <!-- Global App Shell (Rotates 90deg smoothly in software-landscape mode inside portrait-locked QQ!) -->
+  <div id="app-shell" class="app-shell">
+
   <!-- Opening Apple-Keynote Ritual Curtain (Unlocks Spatial Convolver Audio) -->
   <div id="intro-curtain" class="intro-curtain" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="intro-curtain__inner">
@@ -34,26 +37,11 @@
         电脑移动鼠标 / 手机单指滑动探照画面细节；请佩戴耳机并关闭手机静音开关。
       </p>
       <div class="intro-curtain__actions">
+        <button type="button" id="btn-enter-landscape" class="intro-btn intro-btn--mobile-only">横屏全屏进入（推荐）</button>
         <button type="button" id="btn-enter-gallery" class="intro-btn">进入展廊</button>
         <button type="button" id="btn-resume-gallery" class="intro-btn intro-btn--ghost" hidden>继续上次探索</button>
       </div>
-      <div class="intro-curtain__foot">EDITION IV · 3D SPATIAL AUDIO · DESKTOP &amp; MOBILE LANDSCAPE</div>
-    </div>
-  </div>
-
-  <!-- Mobile Portrait Orientation Guidance (Prevents 16:9 Side Cropping on Phones) -->
-  <div id="rotate-curtain" class="rotate-curtain" role="dialog" aria-label="建议横屏体验">
-    <div class="rotate-curtain__inner">
-      <svg class="rotate-curtain__icon" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6">
-        <rect x="13" y="6" width="22" height="36" rx="4" />
-        <line x1="21" y1="36" x2="27" y2="36" stroke-linecap="round" />
-      </svg>
-      <h2 class="rotate-curtain__title">请横屏握持手机</h2>
-      <p class="rotate-curtain__desc">
-        本作品采用 16:9 影院级光影构图，横屏可完整探索画面两侧隐蔽细节。<br />
-        请佩戴耳机，并关闭手机侧边静音开关。
-      </p>
-      <button type="button" id="btn-portrait-fallback" class="intro-btn intro-btn--ghost">锁定了竖屏？点此适配完整画面</button>
+      <div class="intro-curtain__foot">EDITION IV · 3D SPATIAL AUDIO · DESKTOP &amp; MOBILE TOUCH</div>
     </div>
   </div>
 
@@ -127,6 +115,9 @@
 
     <!-- Whisper-Quiet Top-Right Minimal Controls -->
     <nav class="edge-top-right" aria-label="空间辅助工具">
+      <button type="button" class="micro-btn" id="btn-orient-toggle" hidden title="在竖屏锁定的 QQ 内强制切换横屏 / 竖屏视野">
+        <span id="orient-toggle-label">切换横屏</span>
+      </button>
       <button type="button" class="micro-btn" id="btn-uv-toggle" hidden title="切换白光 / 365nm 紫外光谱（快捷键 F 或鼠标右键）">
         <span class="micro-btn__dot micro-btn__dot--uv" id="uv-dot"></span>
         <span id="uv-toggle-label">白光 · 切换UV [F]</span>
@@ -295,9 +286,34 @@
     </div>
   </div>
 
-  <script src="audio_bank.js"></script>
+  </div><!-- /#app-shell -->
+
+  <!-- Lightweight Core Engine Loads First (Zero Blocking on Mobile QQ!) -->
   <script src="audio.js"></script>
   <script src="levels.js"></script>
   <script src="game.js"></script>
+  <!-- Background Async Loader for 22-Stem CoreAudio Bank (Auto-Retries on Slow Networks) -->
+  <script id="async-audio-loader">
+    (function () {
+      if (window.BACKROOMS_AUDIO_BANK) return;
+      var tries = 0;
+      function loadBank() {
+        tries += 1;
+        var s = document.createElement('script');
+        s.src = 'audio_bank.js';
+        s.async = true;
+        s.onload = function () {
+          if (window.BackroomsAudio && typeof window.BackroomsAudio.onBankReady === 'function') {
+            window.BackroomsAudio.onBankReady();
+          }
+        };
+        s.onerror = function () {
+          if (tries < 3) setTimeout(loadBank, 1800 * tries);
+        };
+        document.body.appendChild(s);
+      }
+      loadBank();
+    })();
+  </script>
 </body>
 </html>
