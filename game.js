@@ -138,9 +138,28 @@
   let sceneTickId = null;
   let sessionTickId = null;
 
-  // Pre-decoded Image Cache (0ms jumpscare frame delivery!)
+  // Pre-decoded Image Cache & Zero-Reflow GPU Layout Cache
   const decodedCache = new Map();
   const dustParticles = [];
+  const layoutCache = {
+    stageW: 1280,
+    stageH: 800,
+    parLeft: 0,
+    parTop: 0,
+    parW: 1280,
+    parH: 800,
+    hsOffX: 0,
+    hsOffY: 0,
+    hsImgW: 1280,
+    hsImgH: 720,
+    spotR: 220,
+    isTouch: false,
+    dustScale: 1,
+    hotspots: [],
+  };
+  let renderDirty = true;
+  let lastCursorLabel = '';
+  let preloadTimer = null;
 
   /* ========================================================================
      2. DOM Bindings
@@ -160,6 +179,7 @@
     parallax: $('scene-parallax'),
     imgBase: $('img-base'),
     litMaskWrap: $('lit-mask-wrap'),
+    litMaskInner: $('lit-mask-inner'),
     imgLit: $('img-lit'),
     svgReveal: $('svg-reveal-layer'),
     svgUV: $('svg-uv-layer'),
@@ -422,10 +442,47 @@
     return { x: clientX, y: clientY };
   }
 
+  function syncSpotSize() {
+    const scene = SCENES[state.scene];
+    const radiusScale = Math.max(0.54, Math.min(1, layoutCache.stageW / 860));
+    const baseR =
+      ((scene ? scene.beamRadius : 220) + (state.hasFlashlight && scene && scene.mode !== 'sanctuary' ? 48 : 0)) *
+      radiusScale;
+    const blackoutScale = l1Blackout ? (state.hasFlashlight ? 0.8 : 0.46) : 1;
+    const spotR = Math.round(baseR * blackoutScale);
+    layoutCache.spotR = spotR;
+    beam.r = spotR;
+    document.documentElement.style.setProperty('--spot-d', spotR * 2 + 'px');
+    renderDirty = true;
+  }
+
+  function rebuildHotspotCache() {
+    const scene = SCENES[state.scene];
+    const nodes = dom.hotspotField.querySelectorAll('.hs-zone');
+    layoutCache.hotspots = [];
+    nodes.forEach((el) => {
+      const hs = scene.hotspots.find((h) => h.id === el.dataset.id);
+      if (!hs) return;
+      layoutCache.hotspots.push({
+        el,
+        hs,
+        baseCx: layoutCache.parLeft + layoutCache.hsOffX + (hs.x / 100) * layoutCache.hsImgW,
+        baseCy: layoutCache.parTop + layoutCache.hsOffY + (hs.y / 100) * layoutCache.hsImgH,
+        r: Math.max(46, hs.r),
+        isNear: false,
+        isLocked: false,
+      });
+    });
+    renderDirty = true;
+  }
+
   function syncStageLayout() {
     const portrait = isPortraitViewport();
     const rot = isSoftLandscapeActive();
     const { w, h } = getStageSize();
+    layoutCache.stageW = w;
+    layoutCache.stageH = h;
+    layoutCache.isTouch = !!(global.matchMedia && global.matchMedia('(pointer: coarse)').matches) || w <= 900;
 
     document.documentElement.style.setProperty('--stage-w', w + 'px');
     document.documentElement.style.setProperty('--stage-h', h + 'px');
@@ -433,6 +490,11 @@
     dom.body.classList.toggle('is-soft-landscape', rot);
     // In portrait without 90deg software rotation, automatically use full-frame contain so 100% of hotspots stay clickable!
     dom.body.classList.toggle('is-fit-contain', portrait && !rot);
+    if (layoutCache.isTouch || (portrait && !rot)) {
+      parallax.x = 0;
+      parallax.y = 0;
+      dom.parallax.style.transform = '';
+    }
 
     if (dom.btnOrientToggle) {
       dom.btnOrientToggle.hidden = !portrait;
@@ -444,6 +506,7 @@
     }
 
     syncHotspotCoverRect();
+    syncSpotSize();
     initDustParticles();
   }
 
@@ -451,6 +514,13 @@
     const W = dom.parallax.offsetWidth;
     const H = dom.parallax.offsetHeight;
     if (!W || !H) return;
+    layoutCache.parW = W;
+    layoutCache.parH = H;
+    layoutCache.parLeft = dom.parallax.offsetLeft;
+    layoutCache.parTop = dom.parallax.offsetTop;
+    document.documentElement.style.setProperty('--par-w', W + 'px');
+    document.documentElement.style.setProperty('--par-h', H + 'px');
+
     const aspect = 16 / 9;
     const isContain = dom.body.classList.contains('is-fit-contain');
     let imgW, imgH, offX, offY;
@@ -465,6 +535,11 @@
       offX = 0;
       offY = (H - imgH) / 2;
     }
+    layoutCache.hsOffX = offX;
+    layoutCache.hsOffY = offY;
+    layoutCache.hsImgW = imgW;
+    layoutCache.hsImgH = imgH;
+
     dom.hotspotField.style.left = offX + 'px';
     dom.hotspotField.style.top = offY + 'px';
     dom.hotspotField.style.width = imgW + 'px';
@@ -474,6 +549,7 @@
     dom.svgReveal.setAttribute('preserveAspectRatio', par);
     dom.svgUV.setAttribute('preserveAspectRatio', par);
     dom.svgAmbient.setAttribute('preserveAspectRatio', par);
+    rebuildHotspotCache();
   }
 
   /* ========================================================================
@@ -509,17 +585,24 @@
      8. Volumetric Dust Motes + Optical Rim 60fps Canvas Loop
      ======================================================================== */
   function initDustParticles() {
-    const { w, h } = getStageSize();
-    dom.dustCanvas.width = w;
-    dom.dustCanvas.height = h;
+    const w = layoutCache.stageW;
+    const h = layoutCache.stageH;
+    // Half-resolution canvas on phones/tablets = 4x fewer pixels pushed per frame!
+    const scale = layoutCache.isTouch ? 0.5 : 1;
+    layoutCache.dustScale = scale;
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    dom.dustCanvas.width = cw;
+    dom.dustCanvas.height = ch;
     dustParticles.length = 0;
-    for (let i = 0; i < 64; i++) {
+    const count = layoutCache.isTouch ? 24 : 44;
+    for (let i = 0; i < count; i++) {
       dustParticles.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -0.08 - Math.random() * 0.25,
-        r: 0.7 + Math.random() * 1.5,
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 0.25 * scale,
+        vy: (-0.08 - Math.random() * 0.22) * scale,
+        s: Math.max(1, Math.round((1.2 + Math.random() * 1.4) * scale)),
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -528,95 +611,124 @@
   function startOpticalLoop() {
     const ctx = dom.dustCanvas.getContext('2d');
     let lastTs = performance.now();
+    let lastDustTs = 0;
+    let lastBx = -9999;
+    let lastBy = -9999;
+    let lastPx = -9999;
+    let lastPy = -9999;
+    let lastFlip = null;
 
     function frame(now) {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
-      const { w: stageW, h: stageH } = getStageSize();
 
-      const lerpFactor = 1 - Math.exp(-14 * dt);
+      // Zero CPU/GPU burn while welcome curtain, scare, or modal is open!
+      if (!active || isScarePlaying || dom.body.classList.contains('has-modal')) {
+        requestAnimationFrame(frame);
+        return;
+      }
+
+      const stageW = layoutCache.stageW;
+      const stageH = layoutCache.stageH;
+      const lerpFactor = 1 - Math.exp(-16 * dt);
       beam.x += (mouse.x - beam.x) * lerpFactor;
       beam.y += (mouse.y - beam.y) * lerpFactor;
 
-      const scene = SCENES[state.scene];
-      const radiusScale = Math.max(0.54, Math.min(1, stageW / 860));
-      const baseR = ((scene ? scene.beamRadius : 220) + (state.hasFlashlight && scene.mode !== 'sanctuary' ? 48 : 0)) * radiusScale;
-      const blackoutScale = l1Blackout ? (state.hasFlashlight ? 0.8 : 0.46) : 1;
-      beam.targetR = baseR * blackoutScale + Math.min(24, mouse.speed * 0.35);
-      beam.r += (beam.targetR - beam.r) * (1 - Math.exp(-9 * dt));
+      const disableParallax = layoutCache.isTouch || dom.body.classList.contains('is-fit-contain');
+      if (disableParallax) {
+        parallax.x = 0;
+        parallax.y = 0;
+      } else {
+        const nx = mouse.x / Math.max(1, stageW) - 0.5;
+        const ny = mouse.y / Math.max(1, stageH) - 0.5;
+        const pLerp = 1 - Math.exp(-5 * dt);
+        parallax.x += (-nx * 24 - parallax.x) * pLerp;
+        parallax.y += (-ny * 14 - parallax.y) * pLerp;
+      }
 
-      const isContain = dom.body.classList.contains('is-fit-contain');
-      const nx = mouse.x / Math.max(1, stageW) - 0.5;
-      const ny = mouse.y / Math.max(1, stageH) - 0.5;
-      const targetPx = isContain ? 0 : -nx * 24;
-      const targetPy = isContain ? 0 : -ny * 14;
-      parallax.x += (targetPx - parallax.x) * (1 - Math.exp(-5 * dt));
-      parallax.y += (targetPy - parallax.y) * (1 - Math.exp(-5 * dt));
+      const moved =
+        renderDirty ||
+        Math.abs(beam.x - lastBx) > 0.25 ||
+        Math.abs(beam.y - lastBy) > 0.25 ||
+        Math.abs(parallax.x - lastPx) > 0.08 ||
+        Math.abs(parallax.y - lastPy) > 0.08;
 
-      dom.parallax.style.setProperty('--px', parallax.x.toFixed(2) + 'px');
-      dom.parallax.style.setProperty('--py', parallax.y.toFixed(2) + 'px');
+      if (moved) {
+        renderDirty = false;
+        lastBx = beam.x;
+        lastBy = beam.y;
+        lastPx = parallax.x;
+        lastPy = parallax.y;
 
-      const bx = beam.x - (dom.parallax.offsetLeft + parallax.x);
-      const by = beam.y - (dom.parallax.offsetTop + parallax.y);
-      dom.litMaskWrap.style.setProperty('--bx', bx.toFixed(1) + 'px');
-      dom.litMaskWrap.style.setProperty('--by', by.toFixed(1) + 'px');
-      dom.litMaskWrap.style.setProperty('--beam-r', beam.r.toFixed(1) + 'px');
+        if (!disableParallax) {
+          dom.parallax.style.transform = `translate3d(${parallax.x.toFixed(1)}px, ${parallax.y.toFixed(1)}px, 0)`;
+        }
 
-      dom.cursor.style.transform = `translate3d(${beam.x.toFixed(1)}px, ${beam.y.toFixed(1)}px, 0)`;
-      dom.cursor.classList.toggle('is-flip-left', beam.x > stageW * 0.72);
+        // Pure GPU double-transform spotlight window (ZERO CPU mask re-rasterization, ZERO reflow!)
+        const bx = beam.x - (layoutCache.parLeft + parallax.x);
+        const by = beam.y - (layoutCache.parTop + parallax.y);
+        const sx = bx - layoutCache.spotR;
+        const sy = by - layoutCache.spotR;
+        dom.litMaskWrap.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+        dom.litMaskInner.style.transform = `translate3d(${(-sx).toFixed(1)}px, ${(-sy).toFixed(1)}px, 0)`;
 
-      updateHotspotProximity();
+        dom.cursor.style.transform = `translate3d(${beam.x.toFixed(1)}px, ${beam.y.toFixed(1)}px, 0)`;
+        const flip = beam.x > stageW * 0.72;
+        if (flip !== lastFlip) {
+          lastFlip = flip;
+          dom.cursor.classList.toggle('is-flip-left', flip);
+        }
+
+        updateHotspotProximity();
+      }
 
       if (state.scene === 'l2_valves') {
         animatePressureNeedles(now);
       }
 
-      const w = dom.dustCanvas.width;
-      const h = dom.dustCanvas.height;
-      ctx.clearRect(0, 0, w, h);
+      // Throttled 30fps lightweight integer-rect volumetric dust motes (ZERO radialGradient, ZERO arc!)
+      if (now - lastDustTs >= 33) {
+        lastDustTs = now;
+        const cw = dom.dustCanvas.width;
+        const ch = dom.dustCanvas.height;
+        const sc = layoutCache.dustScale;
+        ctx.clearRect(0, 0, cw, ch);
 
-      if (active && !isScarePlaying && !dom.body.classList.contains('has-modal')) {
+        const scene = SCENES[state.scene];
         const isSanctuary = scene && scene.mode === 'sanctuary';
         const isUV = state.hasFlashlight && state.uvMode;
-        const dustColor = isUV
-          ? '184, 154, 255'
+        const dustRGB = isUV
+          ? '184,154,255'
           : state.scene === 'level37' || state.scene === 'l37_steps'
-          ? '185, 250, 244'
+          ? '185,250,244'
           : state.scene.startsWith('level2') || state.scene.startsWith('l2_')
-          ? '255, 198, 146'
-          : '248, 240, 214';
+          ? '255,198,146'
+          : '248,240,214';
 
-        if (!isSanctuary || isUV) {
-          const rimGrad = ctx.createRadialGradient(beam.x, beam.y, beam.r * 0.84, beam.x, beam.y, beam.r * 1.04);
-          rimGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-          rimGrad.addColorStop(0.55, isUV ? 'rgba(156, 108, 255, 0.14)' : 'rgba(255, 232, 185, 0.055)');
-          rimGrad.addColorStop(0.85, isUV ? 'rgba(110, 230, 255, 0.09)' : 'rgba(130, 198, 225, 0.04)');
-          rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = rimGrad;
-          ctx.beginPath();
-          ctx.arc(beam.x, beam.y, beam.r * 1.04, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        const cbx = beam.x * sc;
+        const cby = beam.y * sc;
+        const maxR = layoutCache.spotR * 0.94 * sc;
+        const maxR2 = maxR * maxR;
+        const baseAlpha = isSanctuary && !isUV ? 0.34 : 0.62;
 
         for (let i = 0; i < dustParticles.length; i++) {
           const p = dustParticles[i];
-          p.x += p.vx + Math.sin(now * 0.0007 + p.phase) * 0.14;
+          p.x += p.vx + Math.sin(now * 0.0007 + p.phase) * 0.12 * sc;
           p.y += p.vy;
-          if (p.y < -10) {
-            p.y = h + 10;
-            p.x = Math.random() * w;
+          if (p.y < -4) {
+            p.y = ch + 4;
+            p.x = Math.random() * cw;
           }
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
+          if (p.x < -4) p.x = cw + 4;
+          else if (p.x > cw + 4) p.x = -4;
 
-          const dist = Math.hypot(p.x - beam.x, p.y - beam.y);
-          if (dist < beam.r * 0.96) {
-            const falloff = 1 - dist / (beam.r * 0.96);
-            const alpha = falloff * falloff * (isSanctuary && !isUV ? 0.34 : 0.65);
-            ctx.fillStyle = `rgba(${dustColor}, ${alpha.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
+          const dx = p.x - cbx;
+          const dy = p.y - cby;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < maxR2) {
+            const falloff = 1 - d2 / maxR2;
+            ctx.fillStyle = `rgba(${dustRGB},${(falloff * baseAlpha).toFixed(2)})`;
+            ctx.fillRect(p.x | 0, p.y | 0, p.s, p.s);
           }
         }
       }
@@ -629,48 +741,64 @@
   }
 
   function updateHotspotProximity() {
-    if (!active || isScarePlaying || dom.body.classList.contains('has-modal')) return;
-    const zones = dom.hotspotField.querySelectorAll('.hs-zone');
+    const list = layoutCache.hotspots;
     let closest = null;
-    let closestDist = Infinity;
+    let closestDist2 = Infinity;
+    const px = parallax.x;
+    const py = parallax.y;
 
-    zones.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const pt = screenToStage(r.left + r.width / 2, r.top + r.height / 2);
-      const dist = Math.hypot(beam.x - pt.x, beam.y - pt.y);
-      const radius = Math.max(46, (el.offsetWidth || r.width) / 2);
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const dx = beam.x - (item.baseCx + px);
+      const dy = beam.y - (item.baseCy + py);
+      const d2 = dx * dx + dy * dy;
+      const r = item.r;
+      const near = d2 < r * r * 4.41;
+      const locked = d2 < r * r;
 
-      el.classList.toggle('is-near', dist < radius * 2.1);
-      el.classList.toggle('is-locked', dist < radius);
-
-      if (dist < radius && dist < closestDist) {
-        closestDist = dist;
-        closest = el;
+      if (near !== item.isNear) {
+        item.isNear = near;
+        item.el.classList.toggle('is-near', near);
       }
-    });
+      if (locked !== item.isLocked) {
+        item.isLocked = locked;
+        item.el.classList.toggle('is-locked', locked);
+      }
+
+      if (locked && d2 < closestDist2) {
+        closestDist2 = d2;
+        closest = item;
+      }
+    }
 
     if (closest) {
-      const hsId = closest.dataset.id;
+      const hs = closest.hs;
       const scene = SCENES[state.scene];
-      const hs = scene.hotspots.find((h) => h.id === hsId);
-      hoveredHotspot = hs || null;
-      dom.cursor.classList.add('is-focused');
-      dom.cursor.classList.toggle('is-danger-focus', hs && hs.kind === 'danger');
-      dom.ocLabel.textContent = hs ? getDynamicLabel(scene.id, hs) : '';
-      Audio.setProximityTension(1 - closestDist / 120, hs && hs.kind === 'danger');
+      const changed = hoveredHotspot !== hs;
+      hoveredHotspot = hs;
+      if (changed) {
+        dom.cursor.classList.add('is-focused');
+        dom.cursor.classList.toggle('is-danger-focus', hs.kind === 'danger');
+      }
+      const label = getDynamicLabel(scene.id, hs);
+      if (label !== lastCursorLabel) {
+        lastCursorLabel = label;
+        dom.ocLabel.textContent = label;
+      }
+      Audio.setProximityTension(1 - Math.sqrt(closestDist2) / 120, hs.kind === 'danger');
 
-      // Passive UV forensics discovery when sweeping beam over UV-marked surfaces!
       if (state.hasFlashlight && state.uvMode) {
-        if (scene.id === 'level1' && hsId === 'pillar_chalk' && !state.l1SawUVPillar) {
+        if (scene.id === 'level1' && hs.id === 'pillar_chalk' && !state.l1SawUVPillar) {
           state.l1SawUVPillar = true;
           saveState();
-        } else if (scene.id === 'level4' && hsId === 'golden_window' && !state.l4SawUVWindow) {
+        } else if (scene.id === 'level4' && hs.id === 'golden_window' && !state.l4SawUVWindow) {
           state.l4SawUVWindow = true;
           saveState();
         }
       }
-    } else {
+    } else if (hoveredHotspot) {
       hoveredHotspot = null;
+      lastCursorLabel = '';
       dom.cursor.classList.remove('is-focused', 'is-danger-focus');
       dom.ocLabel.textContent = '';
       Audio.setProximityTension(0, false);
@@ -1077,7 +1205,13 @@
 
     dom.imgBase.src = resolveAsset(scene.image);
     dom.imgLit.src = resolveAsset(scene.revealImage || scene.image);
-    (scene.preload || []).forEach(preloadImage);
+    // Defer adjacent-room preloading so current scene's primary image gets 100% network priority!
+    if (preloadTimer) clearTimeout(preloadTimer);
+    if (active && scene.preload && scene.preload.length) {
+      preloadTimer = setTimeout(() => {
+        (scene.preload || []).forEach(preloadImage);
+      }, 320);
+    }
 
     dom.atmoFlicker.classList.toggle('is-on', !!scene.flicker);
     dom.atmoRain.classList.toggle('is-on', !!scene.rain);
@@ -1111,12 +1245,17 @@
     renderSceneSVGs(scene.id);
     renderHotspots(scene);
     syncHotspotCoverRect();
+    syncSpotSize();
     dom.stage.scrollLeft = 0;
     dom.stage.scrollTop = 0;
     startSceneDirector(scene.id);
   }
 
   function renderHotspots(scene) {
+    hoveredHotspot = null;
+    lastCursorLabel = '';
+    dom.cursor.classList.remove('is-focused', 'is-danger-focus');
+    dom.ocLabel.textContent = '';
     dom.hotspotField.innerHTML = '';
     scene.hotspots.forEach((hs) => {
       const btn = document.createElement('button');
@@ -1310,6 +1449,7 @@
           }
           Audio.playLightsOut(l1Blackout);
           dom.body.dataset.mode = l1Blackout ? 'blackout' : 'horror';
+          syncSpotSize();
           if (l1Blackout) {
             dom.litMaskWrap.classList.add('is-flicker-out');
             setTimeout(() => dom.litMaskWrap.classList.remove('is-flicker-out'), 360);
@@ -1780,6 +1920,7 @@
           Audio.playAlmondWater();
           updateAlmondButton();
           syncUVVisuals();
+          syncSpotSize();
           saveState();
           showSubtitle('取得 2 瓶 Object 1 杏仁水与 M.E.G. 双光谱手电！按 F 键或鼠标右键可切换 365nm 紫外光谱。', null, 5800);
         } else {
@@ -2668,7 +2809,7 @@
 
       renderScene();
       if (dom.introFoot) {
-        dom.introFoot.textContent = 'EDITION IV · READY (V4) · 3D SPATIAL AUDIO';
+        dom.introFoot.textContent = 'EDITION IV · READY (V5 · GPU FAST) · 3D SPATIAL AUDIO';
       }
     } catch (err) {
       if (dom.introFoot) {

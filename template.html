@@ -49,18 +49,19 @@
   <main id="cinema-stage" class="cinema-stage" aria-label="全屏探索视窗">
     <!-- 2.5D Parallax Scene Wrapper -->
     <div id="scene-parallax" class="scene-parallax">
-      <!-- Ambient / Dimmed Base Plate -->
-      <img id="img-base" class="scene-plate scene-plate--base" src="assets/entry_atrium.jpg" alt="" draggable="false" />
+      <!-- Ambient / Dimmed Base Plate (Unfiltered GPU texture + fast alpha scrim) -->
+      <img id="img-base" class="scene-plate scene-plate--base" src="assets/entry_atrium.jpg" alt="" draggable="false" decoding="async" />
+      <div class="base-scrim" aria-hidden="true"></div>
 
-      <!-- Cursor-Illuminated Sharp Layer (OR 1:1 Pixel-Locked Dual-Reality Reveal Plate!) -->
+      <!-- Pure GPU translate3d Double-Transform Spotlight Window (Zero Per-Frame Mask Re-Rasterization!) -->
       <div id="lit-mask-wrap" class="lit-mask-wrap">
-        <img id="img-lit" class="scene-plate scene-plate--lit" src="assets/entry_atrium.jpg" alt="" draggable="false" />
-        <!-- 365nm Ultraviolet Optical Tint Wash (Active ONLY in UV mode inside the beam) -->
-        <div class="uv-wash" aria-hidden="true"></div>
-        <!-- Precision SVG Architectural Overlay revealed ONLY inside the optical beam -->
-        <svg id="svg-reveal-layer" class="svg-reveal-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-        <!-- Hidden 365nm UV Forensic SVG Markings revealed ONLY inside UV optical beam -->
-        <svg id="svg-uv-layer" class="svg-uv-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div id="lit-mask-inner" class="lit-mask-inner">
+          <img id="img-lit" class="scene-plate scene-plate--lit" src="assets/entry_atrium.jpg" alt="" draggable="false" decoding="async" />
+          <div class="uv-wash" aria-hidden="true"></div>
+          <svg id="svg-reveal-layer" class="svg-reveal-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <svg id="svg-uv-layer" class="svg-uv-layer" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        </div>
+        <div class="lit-rim-ring" aria-hidden="true"></div>
       </div>
 
       <!-- Always-Visible Precision Interactive SVG Layer (Live Gauges / Interference Rings) -->
@@ -169,7 +170,7 @@
 
   <!-- Zero-Latency Multi-Frame A24 Jumpscare Stage -->
   <div id="scare-overlay" class="scare-overlay" hidden aria-hidden="true">
-    <img id="scare-img" class="scare-overlay__img" src="" alt="" draggable="false" />
+    <img id="scare-img" class="scare-overlay__img" src="" alt="" draggable="false" decoding="async" />
     <div class="scare-overlay__flash" id="scare-flash"></div>
   </div>
 
@@ -300,7 +301,7 @@
       function loadBank() {
         tries += 1;
         var s = document.createElement('script');
-        s.src = 'audio_bank.js?v=4';
+        s.src = 'audio_bank.js?v=5';
         s.async = true;
         s.onload = function () {
           if (window.BackroomsAudio && typeof window.BackroomsAudio.onBankReady === 'function') {

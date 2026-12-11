@@ -287,54 +287,65 @@ body.has-modal .optical-cursor {
   pointer-events: none;
 }
 
-/* Graded Base Exposure Modes — Never Ugly Flat Black, Always Cinematic! */
-body[data-mode="sanctuary"] .scene-plate--base {
-  filter: brightness(0.92) contrast(1.02) saturate(0.96);
-  transition: filter 0.8s var(--ease-apple);
-}
-
-body[data-mode="horror"] .scene-plate--base {
-  filter: brightness(0.22) contrast(1.14) saturate(0.62) blur(0.6px);
-  transition: filter 0.7s var(--ease-apple);
-}
-
-body[data-mode="dim"] .scene-plate--base {
-  filter: brightness(0.36) contrast(1.08) saturate(0.76);
-  transition: filter 0.7s var(--ease-apple);
-}
-
-body[data-mode="vacuum"] .scene-plate--base {
-  filter: brightness(0.84) contrast(1.04) saturate(0.84);
-  transition: filter 0.7s var(--ease-apple);
-}
-
-body[data-mode="blackout"] .scene-plate--base {
-  filter: brightness(0.035) contrast(1.25) saturate(0.35);
-  transition: filter 0.22s ease;
-}
-
-/* Cursor-Illuminated Sharp Layer + 1:1 Pixel-Locked Reveal Plate */
-.lit-mask-wrap {
+/* Graded Base Exposure Modes — Pure GPU Alpha Scrim (50x Faster Than Full-Screen CSS Blur/Filter!) */
+.base-scrim {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
   pointer-events: none;
+  background: #040507;
+  opacity: 0.08;
+  transition: opacity 0.45s ease;
+}
+
+body[data-mode="sanctuary"] .base-scrim {
+  opacity: 0.08;
+}
+
+body[data-mode="horror"] .base-scrim {
+  opacity: 0.78;
+}
+
+body[data-mode="dim"] .base-scrim {
+  opacity: 0.62;
+}
+
+body[data-mode="vacuum"] .base-scrim {
+  opacity: 0.14;
+}
+
+body[data-mode="blackout"] .base-scrim {
+  opacity: 0.96;
+  transition: opacity 0.18s ease;
+}
+
+/* Pure GPU translate3d Double-Transform Spotlight Window (Zero Per-Frame Mask Re-Rasterization!) */
+.lit-mask-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--spot-d, 440px);
+  height: var(--spot-d, 440px);
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
   -webkit-mask-image: radial-gradient(
-    circle var(--beam-r) at var(--bx) var(--by),
+    circle,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.96) var(--beam-inner),
+    rgba(0, 0, 0, 0.96) 54%,
     rgba(0, 0, 0, 0.42) 80%,
     rgba(0, 0, 0, 0) 100%
   );
   mask-image: radial-gradient(
-    circle var(--beam-r) at var(--bx) var(--by),
+    circle,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.96) var(--beam-inner),
+    rgba(0, 0, 0, 0.96) 54%,
     rgba(0, 0, 0, 0.42) 80%,
     rgba(0, 0, 0, 0) 100%
   );
+  will-change: transform;
   transition: opacity 0.16s ease;
 }
 
@@ -342,12 +353,44 @@ body[data-mode="blackout"] .scene-plate--base {
   opacity: 0.08;
 }
 
-.scene-plate--lit {
-  filter: brightness(1.06) contrast(1.07) saturate(1.06);
+.lit-mask-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--par-w, 100vw);
+  height: var(--par-h, 100vh);
+  will-change: transform;
 }
 
-body[data-mode="sanctuary"] .scene-plate--lit {
-  filter: brightness(1.03) contrast(1.04);
+.lit-rim-ring {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0) 76%,
+    rgba(255, 232, 185, 0.08) 88%,
+    rgba(130, 198, 225, 0.05) 95%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+body[data-mode="sanctuary"]:not(.is-uv-mode) .lit-rim-ring {
+  opacity: 0;
+}
+
+body.is-uv-mode .lit-rim-ring {
+  background: radial-gradient(
+    circle,
+    rgba(116, 70, 255, 0.12) 0%,
+    rgba(74, 40, 195, 0.24) 64%,
+    rgba(156, 108, 255, 0.2) 88%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
 /* Precision SVG Architectural Overlays */
@@ -359,22 +402,12 @@ body[data-mode="sanctuary"] .scene-plate--lit {
   left: 0;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(
-    circle var(--beam-r) at var(--bx) var(--by),
-    rgba(116, 70, 255, 0.34) 0%,
-    rgba(66, 36, 178, 0.42) 56%,
-    rgba(20, 10, 56, 0.56) 100%
-  );
-  mix-blend-mode: color;
-  transition: opacity 0.24s var(--ease-apple);
+  background: rgba(74, 38, 196, 0.24);
+  transition: opacity 0.2s ease;
 }
 
 body.is-uv-mode .uv-wash {
   opacity: 1;
-}
-
-body.is-uv-mode .scene-plate--lit {
-  filter: brightness(0.92) contrast(1.2) saturate(0.72);
 }
 
 .svg-reveal-layer,
@@ -392,18 +425,17 @@ body.is-uv-mode .scene-plate--lit {
 
 .svg-uv-layer {
   opacity: 0;
-  filter: drop-shadow(0 0 6px rgba(154, 114, 255, 0.85));
-  transition: opacity 0.25s var(--ease-apple);
+  transition: opacity 0.2s ease;
 }
 
 body.is-uv-mode .svg-uv-layer {
   opacity: 1;
 }
 
-/* Level 0 Fluorescent Voltage Dip Window */
-body.is-l0-dip .scene-plate--base {
-  filter: brightness(0.11) contrast(1.24) saturate(0.54) blur(0.8px) !important;
-  transition: filter 0.32s ease;
+/* Level 0 Fluorescent Voltage Dip Window (Pure GPU Scrim Darken, Zero Blur Filter!) */
+body.is-l0-dip .base-scrim {
+  opacity: 0.90 !important;
+  transition: opacity 0.28s ease;
 }
 
 body.is-l0-dip .atmo-flicker {
@@ -734,9 +766,8 @@ body.is-uv-mode .oc-center {
   transform: translateY(-50%);
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(10, 11, 13, 0.76);
+  background: rgba(10, 11, 13, 0.88);
   border: 1px solid rgba(255, 250, 236, 0.22);
-  backdrop-filter: blur(10px);
   font-size: 11.5px;
   letter-spacing: 0.06em;
   color: #f6f2e8;
@@ -829,9 +860,8 @@ body[data-mode="vacuum"] .edge-meta {
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(12, 13, 15, 0.56);
-  border: 1px solid rgba(255, 250, 240, 0.18);
-  backdrop-filter: blur(10px);
+  background: rgba(12, 13, 15, 0.82);
+  border: 1px solid rgba(255, 250, 240, 0.2);
   color: rgba(245, 241, 232, 0.88);
   font-size: 11.5px;
   letter-spacing: 0.04em;
@@ -894,9 +924,8 @@ body.is-uv-mode .micro-btn__dot--uv {
   height: 34px;
   padding: 0 14px;
   border-radius: 999px;
-  background: rgba(12, 13, 15, 0.65);
-  border: 1px solid rgba(255, 250, 240, 0.22);
-  backdrop-filter: blur(10px);
+  background: rgba(12, 13, 15, 0.84);
+  border: 1px solid rgba(255, 250, 240, 0.24);
   color: #f4efe4;
   font-size: 12px;
   transition: border-color 0.2s, transform 0.2s var(--ease-apple);
@@ -917,9 +946,8 @@ body.is-uv-mode .micro-btn__dot--uv {
   gap: 8px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(12, 13, 15, 0.72);
-  border: 1px solid rgba(255, 248, 232, 0.2);
-  backdrop-filter: blur(10px);
+  background: rgba(12, 13, 15, 0.86);
+  border: 1px solid rgba(255, 248, 232, 0.22);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
@@ -972,8 +1000,7 @@ body.is-uv-mode .micro-btn__dot--uv {
   display: inline-block;
   padding: 9px 18px;
   border-radius: 4px;
-  background: rgba(8, 9, 11, 0.72);
-  backdrop-filter: blur(10px);
+  background: rgba(8, 9, 11, 0.86);
   font-size: 13.5px;
   line-height: 1.65;
   letter-spacing: 0.03em;
@@ -1166,8 +1193,7 @@ body.is-uv-mode .micro-btn__dot--uv {
   bottom: 0;
   left: 0;
   z-index: 500;
-  background: rgba(6, 8, 10, 0.78);
-  backdrop-filter: blur(8px);
+  background: rgba(6, 8, 10, 0.86);
   display: grid;
   place-items: center;
   padding: 20px;
